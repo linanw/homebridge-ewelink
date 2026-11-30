@@ -1,20 +1,42 @@
-<p align="center">
-   <a href="https://github.com/homebridge-plugins/homebridge-ewelink"><img alt="Homebridge Verified" src="https://raw.githubusercontent.com/homebridge-plugins/homebridge-ewelink/latest/branding/Homebridge_x_eWeLink.png" width="600px"></a>
-</p>
-<span align="center">
+# Homebridge eWeLink with Matter
 
-## homebridge-ewelink
+This public fork of `@homebridge-plugins/homebridge-ewelink` 12.20.3 adds native Matter endpoints and a MatterDesk metadata editor to the existing eWeLink Homebridge platform. The original plugin is by bwp91 and the Homebridge Plugins maintainers. Their MIT license, credits and device integrations are included. [Upstream project](https://github.com/homebridge-plugins/homebridge-ewelink) · [Fork on npm](https://www.npmjs.com/package/@linanw/homebridge-ewelink)
 
-Homebridge plugin to integrate eWeLink devices into HomeKit
+## Install or migrate
 
-[![npm](https://img.shields.io/npm/v/@homebridge-plugins/homebridge-ewelink/latest?label=latest)](https://www.npmjs.com/package/@homebridge-plugins/homebridge-ewelink)
-[![npm](https://img.shields.io/npm/v/@homebridge-plugins/homebridge-ewelink/beta?label=beta)](https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Beta-Version)<br>
-[![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
-[![hoobs-certified](https://img.shields.io/badge/hoobs-certified-yellow)](https://plugins.hoobs.org/plugin/homebridge-ewelink)<br>
-[![npm](https://img.shields.io/npm/dt/@homebridge-plugins/homebridge-ewelink)](https://www.npmjs.com/package/@homebridge-plugins/homebridge-ewelink)
-[![Discord](https://img.shields.io/discord/432663330281226270?color=728ED5&logo=discord&label=hb-discord)](https://discord.com/channels/432663330281226270/742733745743855627)
+Use Homebridge 2.4 or newer with Matter enabled on the bridge hosting eWeLink. Homebridge 1.x and bridges with Matter disabled can continue to use HomeKit.
 
-</span>
+1. Back up Homebridge, including configuration, cached accessories and persistent storage. Keep the `eWeLink` platform entry, child bridge username and PIN, existing ports, and storage directory.
+2. With the service stopped, replace the old plugin in the same installation prefix. For an npm-managed prefix, run the following commands from that directory. Substitute `homebridge-ewelink` for the old package name if migrating an older unscoped installation.
+
+   ```sh
+   npm uninstall @homebridge-plugins/homebridge-ewelink
+   npm install @linanw/homebridge-ewelink@beta
+   ```
+
+3. In Homebridge UI, enable Matter on the eWeLink child bridge, use an available Matter port and retain HomeKit on that bridge. Start Homebridge. Devices are discovered using the plugin's existing eWeLink credentials or LAN cache.
+4. In MatterDesk, open the commissioning page and use the pairing code shown by that child bridge. A bridge already joined to this MatterDesk fabric can reuse its pairing. HomeKit continues under the original child identity. To roll back, stop Homebridge and swap the package back to its previous exact version in the same prefix.
+
+## Matter devices
+
+| eWeLink HomeKit service | Native Matter capabilities |
+| --- | --- |
+| Switch or outlet | On, off and toggle. Metered devices expose reported power, voltage, current or cumulative imported energy through the matching electrical measurement clusters. |
+| Lightbulb | On/off and, where brightness is available, absolute and stepped dimming. |
+| Temperature and humidity | Independent endpoints in hundredths of a degree Celsius and hundredths of a percent. |
+| Motion, contact and water leak | PIR occupancy, closed-contact indication and leak detection. |
+| Stateless programmable switch | Single, double and long press events. A physical relay with a separate button publishes both controls. |
+| Battery service | Remaining percentage and low-battery indication on the primary endpoint. |
+
+Reachability follows the upstream LAN and cloud connection state. A device can remain visible while offline and retain its last reading. Relays reject commands when both transports are offline. Extra HomeKit services such as fans, thermostats, window coverings, valves, garage doors, color control and Eve history are outside this beta's Matter feature set. The underlying HomeKit integrations remain available. [Upstream device list](https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Supported-Devices)
+
+## Names and rooms in MatterDesk
+
+One primary endpoint per HomeKit accessory publishes an editable metadata record. Multi-service accessories have additional sensor or button endpoints. Stable endpoint identities derive from HomeKit accessory and service UUIDs and survive a rename or a restart. eWeLink home and room IDs identify destinations even when two rooms share a display name.
+
+On an owned, authenticated physical device, the plugin writes the requested name or selected room to eWeLink, then reads the device back to verify each requested field. Shared devices, LAN-only sessions and virtual channels have limited source permissions. The editor reports vendor and Apple outcomes separately. Apple verification requires the MatterDesk iOS companion to bind the actual HomeKit accessory and map the available rooms in the chosen Apple home. [MatterDesk plugin protocol](https://github.com/linanw/MatterDesk/blob/main/docs/PLUGIN_DEVELOPMENT.md)
+
+The Homebridge plugin writes a private journal under `<Homebridge storage>/ewelink-metadata`. Mount only `<Homebridge storage>/ewelink-homekit` read/write into the MatterDesk exchange worker under the `ewelink` scope. Before startup, create this exchange directory with mode 0700 and the actual worker UID/GID as owner so that the root-run plugin can preserve worker access on the request and receipt files. Confirm bindings on the iOS device running the companion.
 
 ### Plugin Information
 
@@ -47,7 +69,7 @@ Homebridge plugin to integrate eWeLink devices into HomeKit
 ### Help/About
 
 - [Common Errors](https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Common-Errors)
-- [Support Request](https://github.com/homebridge-plugins/homebridge-ewelink/issues/new/choose)
+- [Support Request](https://github.com/linanw/homebridge-ewelink/issues)
 - [Changelog](https://github.com/homebridge-plugins/homebridge-ewelink/blob/latest/CHANGELOG.md)
 - [About Me](https://github.com/sponsors/bwp91)
 
