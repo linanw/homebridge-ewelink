@@ -95,6 +95,12 @@
   </button>
 </div>
 <div id="pageDevices" class="mt-4" style="display: none;">
+  <div class="table-responsive">
+    <table class="table table-sm" aria-label="Device identifiers and network addresses">
+      <thead><tr><th scope="col">Device</th><th scope="col">eWeLink Device ID</th><th scope="col">IP Address</th><th scope="col">MAC Address</th></tr></thead>
+      <tbody id="networkDevices"></tbody>
+    </table>
+  </div>
   <div id="deviceInfo">
     <form>
       <div class="form-group mb-0">
@@ -567,10 +573,28 @@
         document.getElementById('menuSettings').classList.add('btn-primary')
         document.getElementById('pageSupport').style.display = 'none'
         document.getElementById('pageDevices').style.display = 'block'
-        const cachedAccessories =
-          typeof homebridge.getCachedAccessories === 'function'
-            ? await homebridge.getCachedAccessories()
-            : await homebridge.request('/getCachedAccessories')
+        const configured = []
+        for (const config of await getConfigBlocks()) {
+          for (const array of deviceArrays) {
+            for (const entry of Array.isArray(config[array]) ? config[array] : []) {
+              if (entry?.deviceId) configured.push({ id: entry.deviceId, name: entry.label, ip: entry.ipAddress })
+            }
+          }
+        }
+        const { accessories: cachedAccessories, devices } = await homebridge.request('/getDeviceDirectory', configured)
+        const body = document.getElementById('networkDevices')
+        body.replaceChildren()
+        for (const device of devices.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id))) {
+          const row = body.insertRow()
+          for (const value of [device.name, device.id, device.ip, device.mac]) {
+            row.insertCell().textContent = value || '—'
+          }
+        }
+        if (!body.rows.length) {
+          const cell = body.insertRow().insertCell()
+          cell.colSpan = 4
+          cell.textContent = 'No devices found.'
+        }
         if (cachedAccessories.length > 0) {
           cachedAccessories.sort((a, b) => {
             return a.displayName.toLowerCase() > b.displayName.toLowerCase()
@@ -602,27 +626,31 @@
           homebridge.showSpinner()
           const thisAcc = cachedAccessories.find(x => x.context.hbDeviceId === hbDeviceId)
           const context = thisAcc.context
-          document.getElementById('displayName').innerHTML = thisAcc.displayName
+          document.getElementById('displayName').textContent = thisAcc.displayName
           document.getElementById('reachableWAN').innerHTML = context.reachableWAN
             ? '<i class="fas fa-circle mr-1 green-text"></i> Online'
             : '<i class="fas fa-circle mr-1 red-text"></i> Offline'
           document.getElementById('reachableLAN').innerHTML = context.reachableLAN
             ? '<i class="fas fa-circle mr-1 green-text"></i> Online'
             : '<i class="fas fa-circle mr-1 red-text"></i> Offline'
-          document.getElementById('lanIP').innerHTML = context.ip || 'N/A'
-          document.getElementById('hbDeviceId').innerHTML = context.hbDeviceId || 'N/A'
-          document.getElementById('eweDeviceId').innerHTML = context.eweDeviceId || 'N/A'
-          document.getElementById('eweBrandName').innerHTML = context.eweBrandName || 'N/A'
-          document.getElementById('eweFirmware').innerHTML = context.firmware || 'N/A'
-          document.getElementById('eweMacAddress').innerHTML = context.macAddress || 'N/A'
-          document.getElementById('eweModel').innerHTML =
+          document.getElementById('lanIP').textContent = context.ip || 'N/A'
+          document.getElementById('hbDeviceId').textContent = context.hbDeviceId || 'N/A'
+          document.getElementById('eweDeviceId').textContent = context.eweDeviceId || 'N/A'
+          document.getElementById('eweBrandName').textContent = context.eweBrandName || 'N/A'
+          document.getElementById('eweFirmware').textContent = context.firmware || 'N/A'
+          document.getElementById('eweMacAddress').textContent = context.macAddress || 'N/A'
+          document.getElementById('eweModel').textContent =
             (context.eweModel || 'N/A') + ' (' + (context.eweUIID || 'N/A') + ')'
-          document.getElementById('eweShared').innerHTML = context.eweShared
-            ? 'Yes (by ' + context.eweShared + ')'
-            : 'No'
-          document.getElementById('imgIcon').innerHTML = context.eweBrandLogo
-            ? '<img src="' + context.eweBrandLogo + '" style="width: 150px;">'
-            : ''
+          document.getElementById('eweShared').textContent = context.eweShared ? 'Yes' : 'No'
+          const logo = document.getElementById('imgIcon')
+          logo.replaceChildren()
+          if (context.eweBrandLogo) {
+            const image = document.createElement('img')
+            image.src = context.eweBrandLogo
+            image.width = 150
+            image.alt = ''
+            logo.append(image)
+          }
           document.getElementById('deviceTable').style.display = 'inline-table'
           const configBlocks = await getConfigBlocks()
           const configEntry = findInConfig(configBlocks[0], context.eweDeviceId)
@@ -631,14 +659,15 @@
           document.getElementById('configActionList').style.display = 'block'
           homebridge.hideSpinner()
         }
-        deviceSelect.addEventListener('change', event => showDeviceInfo(event.target.value))
+        deviceSelect.onchange = event => showDeviceInfo(event.target.value)
+        deviceSelect.disabled = !cachedAccessories.length
         if (cachedAccessories.length > 0) {
-          showDeviceInfo(cachedAccessories[0].context.hbDeviceId)
+          await showDeviceInfo(cachedAccessories[0].context.hbDeviceId)
         } else {
           const option = document.createElement('option')
           option.text = 'No Devices'
           deviceSelect.add(option)
-          deviceSelect.disabled = true
+          document.getElementById('deviceTable').style.display = 'none'
           document.getElementById('configActionList').style.display = 'none'
         }
         homebridge.hideSpinner()
@@ -683,7 +712,10 @@
         homebridge.hideSpinner()
       }
       menuHome.addEventListener('click', () => showSupport())
-      menuDevices.addEventListener('click', () => showDevices())
+      menuDevices.addEventListener('click', () => showDevices().catch(() => {
+        homebridge.hideSpinner()
+        homebridge.toast.error('Could not load the eWeLink device list.', 'My Devices')
+      }))
       menuSettings.addEventListener('click', () => showSettings())
       disabledEnable.addEventListener('click', () => enablePlugin())
       if (currentConfig.length) {

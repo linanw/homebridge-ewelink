@@ -17,6 +17,10 @@ Use Homebridge 2.4 or newer with Matter enabled on the bridge hosting eWeLink. H
 3. In Homebridge UI, enable Matter on the eWeLink child bridge, use an available Matter port and retain HomeKit on that bridge. Start Homebridge. Devices are discovered using the plugin's existing eWeLink credentials or LAN cache.
 4. In MatterDesk, open the commissioning page and use the pairing code shown by that child bridge. A bridge already joined to this MatterDesk fabric can reuse its pairing. HomeKit continues under the original child identity. To roll back, stop Homebridge and swap the package back to its previous exact version in the same prefix.
 
+## Device identifiers and network addresses
+
+Open **Homebridge → Plugins → eWeLink → Settings → My Devices**. The table lists each eWeLink device ID once, including devices with multiple channels. It combines configured device IDs with the plugin's cached accessories and eWeLink LAN records. The IP and MAC columns show known device addresses. A dash means the address is unavailable. The controls below the table still select individual HomeKit accessories.
+
 ## Matter devices
 
 | eWeLink HomeKit service | Native Matter capabilities |
