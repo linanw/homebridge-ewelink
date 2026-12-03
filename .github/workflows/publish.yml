@@ -59,7 +59,7 @@ jobs:
   publish:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       id-token: write
     concurrency:
@@ -82,8 +82,8 @@ jobs:
         run: |
           archive="linanw-homebridge-ewelink-$VERSION.tgz"
           test "sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)" = "$INTEGRITY"
-          url="https://registry.npmjs.org/@linanw%2fhomebridge-ewelink/$VERSION"
-          status=$(curl -sS --retry 2 --max-time 15 -o existing.json -w '%{http_code}' "$url")
+          url="https://registry.npmjs.org/@linanw%2fhomebridge-ewelink/$VERSION?check=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-preflight"
+          status=$(curl -sS --retry 2 --connect-timeout 5 --max-time 15 -o existing.json -w '%{http_code}' "$url")
           case "$status" in
             404) npm publish "./$archive" --ignore-scripts --access public --tag "$DIST_TAG" ;;
             200) test "$(jq -er '.dist.integrity' existing.json)" = "$INTEGRITY" ;;
@@ -91,17 +91,21 @@ jobs:
           esac
       - name: Verify public integrity and dist-tag
         run: |
-          for attempt in {1..18}; do
-            if curl -fsS "https://registry.npmjs.org/@linanw%2fhomebridge-ewelink" -o registry.json &&
+          for attempt in {1..40}; do
+            url="https://registry.npmjs.org/@linanw%2fhomebridge-ewelink?check=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${attempt}"
+            if curl -fsS --connect-timeout 5 --max-time 15 "$url" -o registry.json &&
                jq -e --arg v "$VERSION" --arg t "$DIST_TAG" --arg i "$INTEGRITY" \
                  '.name == "@linanw/homebridge-ewelink" and ."dist-tags"[$t] == $v and .versions[$v].dist.integrity == $i' registry.json; then exit 0; fi
-            sleep 5
+            if (( attempt < 40 )); then sleep 10; fi
           done
+          printf 'Public npm metadata for `@linanw/homebridge-ewelink@%s` did not confirm dist-tag `%s` and the verified integrity after 40 attempts.\n' \
+            "$VERSION" "$DIST_TAG" | tee -a "$GITHUB_STEP_SUMMARY" >&2
           exit 1
 
   verify-public-install:
     needs: [verify, publish]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/setup-node@v6
         with:
@@ -111,9 +115,16 @@ jobs:
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
-          install_dir=$(mktemp -d)
-          npm install --prefix "$install_dir" --cache "$install_dir/cache" --no-audit --no-fund "@linanw/homebridge-ewelink@$VERSION"
-          test "$(jq -r .version "$install_dir/node_modules/@linanw/homebridge-ewelink/package.json")" = "$VERSION"
+          for attempt in {1..10}; do
+            install_dir=$(mktemp -d)
+            if npm install --prefix "$install_dir" --cache "$install_dir/cache" --fetch-retries 1 --fetch-timeout 30000 --no-audit --no-fund "@linanw/homebridge-ewelink@$VERSION" &&
+               test "$(jq -r .version "$install_dir/node_modules/@linanw/homebridge-ewelink/package.json")" = "$VERSION"; then exit 0; fi
+            rm -rf "$install_dir"
+            if (( attempt < 10 )); then sleep 20; fi
+          done
+          printf 'An anonymous install of `@linanw/homebridge-ewelink@%s` could not verify the published version after 10 attempts.\n' \
+            "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY" >&2
+          exit 1
 
   release:
     needs: verify
