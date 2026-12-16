@@ -84,6 +84,64 @@ describe('the 10014 hint', () => {
   })
 })
 
+describe('renewing a rejected cloud session', () => {
+  it('shares a single login across concurrent callers and reuses the renewed credentials', async () => {
+    const { client } = makeClient('someone@example.com')
+    client.aToken = 'old-token'
+    let attempts = 0
+    axios.defaults.adapter = async (config) => {
+      attempts++
+      return {
+        config,
+        data: {
+          data: {
+            at: 'new-token',
+            user: { apikey: 'new-key' },
+          },
+          error: 0,
+        },
+        headers: {},
+        status: 200,
+        statusText: 'OK',
+      }
+    }
+
+    const sessions = await Promise.all([
+      client.renewAuth('old-token'),
+      client.renewAuth('old-token'),
+    ])
+    expect(sessions).toEqual([
+      client.getAuthData(),
+      client.getAuthData(),
+    ])
+    expect(await client.renewAuth('old-token')).toMatchObject({ aToken: 'new-token', apiKey: 'new-key' })
+    expect(attempts).toBe(1)
+  })
+
+  it('returns a sanitized server error without retrying a failed login itself', async () => {
+    const { client } = makeClient('someone@example.com')
+    let attempts = 0
+    axios.defaults.adapter = async (config) => {
+      attempts++
+      return {
+        config,
+        data: {
+          data: { details: 'private-payload' },
+          error: 500,
+        },
+        headers: {},
+        status: 200,
+        statusText: 'OK',
+      }
+    }
+
+    const login = client.renewAuth('old-token')
+    await expect(login).rejects.toThrow('[500]')
+    await expect(login).rejects.not.toThrow('private-payload')
+    expect(attempts).toBe(1)
+  })
+})
+
 describe('maskUsername', () => {
   it('keeps the length, the start and the last two digits of a phone number', () => {
     expect(maskUsername('+886912345678')).toBe('+8869******78')

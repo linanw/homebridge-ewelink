@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import lang from '../lib/utils/lang-en.js'
 
 /**
  * Telling the cloud's stored copy of a device apart from what the device
@@ -9,58 +11,87 @@ import { describe, expect, it, vi } from 'vitest'
  * flagged, and a handler can decide whether to trust it.
  */
 
-const listeners = {}
+const sockets = []
+const responses = []
+const dispatches = []
+const oldAuth = { httpHost: 'eu-apia.test', aToken: 'old-token', apiKey: 'old-key' }
+const newAuth = { httpHost: 'as-apia.test', aToken: 'new-token', apiKey: 'new-key' }
+
 vi.mock('websocket-as-promised', () => ({
   default: class {
     constructor() {
-      [
-        'onOpen',
-        'onUnpackedMessage',
-        'onClose',
-        'onError',
-      ].forEach((event) => {
+      this.listeners = {}
+      for (const event of ['onUnpackedMessage', 'onClose', 'onError']) {
         this[event] = {
-          addListener: (f) => { listeners[event] = f },
+          addListener: (listener) => { this.listeners[event] = listener },
         }
-      })
+      }
+      sockets.push(this)
     }
 
-    async open() {}
+    open = vi.fn().mockResolvedValue(undefined)
+    close = vi.fn().mockResolvedValue(undefined)
+    removeAllListeners = vi.fn()
 
-    async close() {}
-
-    removeAllListeners() {}
+    sendRequest = vi.fn(async (request) => {
+      const response = responses.shift()
+      if (response instanceof Error) {
+        throw response
+      }
+      const reply = {
+        sequence: request.sequence,
+        error: 0,
+        ...response,
+      }
+      this.listeners.onUnpackedMessage(reply)
+      return reply
+    })
   },
 }))
 vi.mock('axios', () => ({
-  default: async () => ({
-    data: { domain: 'eu-pconnect.test' },
-  }),
+  default: async (request) => {
+    dispatches.push(request)
+    return {
+      data: { domain: 'pconnect.test' },
+    }
+  },
 }))
 
 const { default: WSClient } = await import('../lib/connection/ws.js')
 
-/** Connects a client, and returns every update it reports to the platform. */
-async function connect() {
+let client
+beforeEach(() => {
+  vi.useFakeTimers()
+  sockets.length = 0
+  responses.length = 0
+  dispatches.length = 0
+})
+
+afterEach(async () => {
+  await client?.closeConnection()
+  client = undefined
+  vi.useRealTimers()
+})
+
+async function connect(httpClient) {
   const log = Object.assign(() => {}, {
-    debug: () => {},
-    debugWarn: () => {},
-    warn: () => {},
+    debug: vi.fn(),
+    warn: vi.fn(),
   })
-  const client = new WSClient({ config: {}, lang: {}, log }, { httpHost: 'eu-apia.test' })
+  client = new WSClient({ config: {}, lang, log, httpClient }, oldAuth)
   const received = []
   client.receiveUpdate(update => received.push(update))
   await client.login()
-  return received
+  return { received, log, socket: sockets[0] }
 }
 
 const PARAMS = { curPercent: 100, openPercent: 0 }
 
 describe('a web socket message about a device', () => {
   it('is flagged as the stored state when it is the reply to a status query', async () => {
-    const received = await connect()
+    const { received, socket } = await connect()
 
-    listeners.onUnpackedMessage({
+    socket.listeners.onUnpackedMessage({
       error: 0,
       deviceid: 'abc',
       sequence: '1',
@@ -71,9 +102,9 @@ describe('a web socket message about a device', () => {
   })
 
   it('is not flagged when the device pushed it', async () => {
-    const received = await connect()
+    const { received, socket } = await connect()
 
-    listeners.onUnpackedMessage({
+    socket.listeners.onUnpackedMessage({
       action: 'update',
       deviceid: 'abc',
       params: { ...PARAMS },
@@ -81,5 +112,110 @@ describe('a web socket message about a device', () => {
 
     expect(received.at(-1).params).toMatchObject({ ...PARAMS, updateSource: 'WS' })
     expect(received.at(-1).params).not.toHaveProperty('storedState')
+  })
+})
+
+describe('cloud authentication and reconnect', () => {
+  it('suppresses the rejected auth frame and renews before reconnecting once', async () => {
+    responses.push({ error: 406, apikey: 'do-not-log-api-key', reason: 'do-not-log-account' })
+    const httpClient = {
+      getAuthData: vi.fn().mockReturnValue(oldAuth),
+      renewAuth: vi.fn().mockResolvedValue(newAuth),
+    }
+    const { socket, log } = await connect(httpClient)
+
+    expect(socket.close).toHaveBeenCalledTimes(1)
+    expect(log.warn).toHaveBeenCalledExactlyOnceWith(lang.wsLogin406)
+    expect(client.wsIsConnected).toBe(false)
+
+    // Stale socket events and an hourly refresh cannot race the scheduled retry.
+    socket.listeners.onError(new Error('do-not-log-close-reason'))
+    socket.listeners.onClose({ code: 1006 })
+    await client.login()
+    await vi.advanceTimersByTimeAsync(29999)
+    expect(httpClient.renewAuth).not.toHaveBeenCalled()
+    expect(sockets).toHaveLength(1)
+
+    await vi.advanceTimersByTimeAsync(1)
+    expect(httpClient.renewAuth).toHaveBeenCalledExactlyOnceWith('old-token')
+    expect(sockets).toHaveLength(2)
+    expect(sockets[1].sendRequest.mock.calls[0][0]).toMatchObject({
+      action: 'userOnline',
+      at: 'new-token',
+      apikey: 'new-key',
+    })
+    expect(dispatches[1]).toMatchObject({
+      url: 'https://as-dispa.test/dispatch/app',
+      headers: { Authorization: 'Bearer new-token' },
+    })
+    expect(client.wsIsConnected).toBe(true)
+  })
+
+  it('backs off after a failed renewal without opening with rejected credentials', async () => {
+    responses.push({ error: 406, actionName: 'userOnline' })
+    const httpClient = {
+      getAuthData: vi.fn().mockReturnValue(oldAuth),
+      renewAuth: vi.fn()
+        .mockRejectedValueOnce(new Error('do-not-log-auth-error'))
+        .mockResolvedValue(newAuth),
+    }
+    const { log } = await connect(httpClient)
+
+    await vi.advanceTimersByTimeAsync(30000)
+    expect(httpClient.renewAuth).toHaveBeenCalledTimes(1)
+    expect(sockets).toHaveLength(1)
+    expect(JSON.stringify([log.warn.mock.calls, log.debug.mock.calls])).not.toContain('do-not-log')
+
+    await vi.advanceTimersByTimeAsync(59999)
+    expect(httpClient.renewAuth).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(httpClient.renewAuth).toHaveBeenCalledTimes(2)
+    expect(sockets).toHaveLength(2)
+    expect(client.wsIsConnected).toBe(true)
+  })
+
+  it('reuses newer HTTP auth on an ordinary reconnect and cancels a retry on shutdown', async () => {
+    const httpClient = {
+      getAuthData: vi.fn().mockReturnValue(oldAuth),
+      renewAuth: vi.fn(),
+    }
+    const { socket } = await connect(httpClient)
+
+    httpClient.getAuthData.mockReturnValue(newAuth)
+    socket.listeners.onError(new Error('connection lost'))
+    socket.listeners.onClose({ code: 1006 })
+    await vi.advanceTimersByTimeAsync(5000)
+
+    expect(sockets).toHaveLength(2)
+    expect(socket.close).toHaveBeenCalledTimes(1)
+    expect(sockets[1].sendRequest.mock.calls[0][0]).toMatchObject({ at: 'new-token' })
+    expect(httpClient.renewAuth).not.toHaveBeenCalled()
+
+    sockets[1].listeners.onClose({ code: 1006 })
+    await client.closeConnection()
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(sockets).toHaveLength(2)
+  })
+
+  it('classifies an auth timeout without logging the raw error', async () => {
+    responses.push(new Error('WebSocket request was rejected by timeout (20000 ms). RequestId: do-not-log'))
+    const { log, socket } = await connect()
+    expect(log.warn).toHaveBeenCalledExactlyOnceWith('%s %s.', lang.wsLoginError, lang.wsReqTimeout)
+    expect(socket.close).toHaveBeenCalledTimes(1)
+  })
+
+  it('logs status only for other auth errors and sends each actuator command once', async () => {
+    responses.push({ error: 403, reason: 'do-not-log-account', apikey: 'do-not-log-key' })
+    const { log } = await connect()
+    expect(log.warn).toHaveBeenCalledExactlyOnceWith('%s%s.', lang.wsLoginErr, ' [403]')
+    expect(JSON.stringify(log.warn.mock.calls)).not.toContain('do-not-log')
+
+    await vi.advanceTimersByTimeAsync(5000)
+    responses.push({ error: 504 })
+    await expect(client.sendUpdate({
+      deviceid: 'relay',
+      params: { switch: 'on' },
+    })).rejects.toThrow(/504/)
+    expect(sockets[1].sendRequest.mock.calls.filter(([request]) => request.action === 'update')).toHaveLength(1)
   })
 })
