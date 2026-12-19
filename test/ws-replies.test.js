@@ -74,7 +74,7 @@ afterEach(async () => {
 })
 
 async function connect(httpClient) {
-  const log = Object.assign(() => {}, {
+  const log = Object.assign(vi.fn(), {
     debug: vi.fn(),
     warn: vi.fn(),
   })
@@ -116,6 +116,64 @@ describe('a web socket message about a device', () => {
 })
 
 describe('cloud authentication and reconnect', () => {
+  it('renews an authenticated session revoked without a request sequence', async () => {
+    const httpClient = {
+      getAuthData: vi.fn().mockReturnValue(oldAuth),
+      renewAuth: vi.fn().mockResolvedValue(newAuth),
+    }
+    const { socket, log, received } = await connect(httpClient)
+    expect(client.wsIsConnected).toBe(true)
+    socket.listeners.onUnpackedMessage({ error: 406, deviceid: 'denied-device', sequence: 'command' })
+    expect(received).toHaveLength(0)
+    expect(client.wsIsConnected).toBe(true)
+    socket.listeners.onUnpackedMessage({ error: 406, actionName: 'userOnline' })
+    expect(client.wsIsConnected).toBe(false)
+    expect(log.warn).toHaveBeenCalledExactlyOnceWith(lang.wsLogin406)
+    await vi.advanceTimersByTimeAsync(30000)
+    expect(httpClient.renewAuth).toHaveBeenCalledExactlyOnceWith(oldAuth.aToken)
+    expect(sockets).toHaveLength(2)
+    expect(client.wsIsConnected).toBe(true)
+  })
+
+  it('refreshes cloud presence after login without overriding a newer device report', async () => {
+    let finish
+    const getDevices = vi.fn(() => new Promise((resolve) => {
+      finish = resolve
+    }))
+    const { received, socket, log } = await connect({ getDevices })
+    client.enablePresenceRefresh()
+    expect(getDevices).toHaveBeenCalledTimes(1)
+    socket.listeners.onUnpackedMessage({
+      action: 'sysmsg',
+      deviceid: 'newer',
+      params: { online: true },
+    })
+    finish({
+      httpDeviceList: [
+        { deviceid: 'restored', online: true },
+        { deviceid: 'offline', online: false },
+        { deviceid: 'newer', online: false },
+        { deviceid: 'unknown' },
+      ],
+    })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(received).toEqual([
+      {
+        deviceid: 'newer',
+        params: { online: true, updateSource: 'WS' },
+      },
+      {
+        deviceid: 'restored',
+        params: { online: true, updateSource: 'WS', presenceOnly: true },
+      },
+      {
+        deviceid: 'offline',
+        params: { online: false, updateSource: 'WS', presenceOnly: true },
+      },
+    ])
+    expect(log).toHaveBeenCalledWith('%s.', lang.wsLoginSuccess)
+  })
+
   it('suppresses the rejected auth frame and renews before reconnecting once', async () => {
     responses.push({ error: 406, apikey: 'do-not-log-api-key', reason: 'do-not-log-account' })
     const httpClient = {

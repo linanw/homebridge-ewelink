@@ -3,7 +3,7 @@
   "displayName": "Homebridge eWeLink",
   "alias": "eWeLink",
   "type": "module",
-  "version": "12.20.4-beta.3",
+  "version": "12.20.4-beta.4",
   "description": "Bring eWeLink devices into HomeKit and Matter with MatterDesk name and room sync.",
   "author": {
     "name": "bwp91",
