@@ -158,6 +158,7 @@
               <label for="registrationKind">Device Type</label>
               <select id="registrationKind" name="kind" class="form-control">
                 <option value="quick">Wi-Fi — Quick Pairing</option>
+                <option value="ble">Bluetooth — Wi-Fi Setup (Beta)</option>
                 <option value="ap">Wi-Fi — Compatible Mode (Device Hotspot)</option>
                 <option value="helper">Wi-Fi — Pair from a Separate Computer</option>
                 <option value="zigbee">Zigbee — Gateway Pairing</option>
@@ -168,7 +169,11 @@
             <div id="nativeWifiPairing" hidden>
               <p id="quickPairingHint" class="action-desc mb-2">Put just the target device in Quick Pairing mode. Use your 2.4 GHz router’s BSSID and a Homebridge network interface on the same LAN. The router must forward pairing broadcasts to Wi-Fi. Use a trusted local network.</p>
               <p id="apPairingHint" class="action-desc mb-2" hidden>Put the device in Compatible Pairing mode until its ITEAD hotspot appears. Connect a separate Wi-Fi adapter on the Homebridge host to the hotspot (default password 12345678), keeping its usual LAN connection online.</p>
-              <p class="text-muted action-desc mb-2">Some Bluetooth-only devices do not support these pairing modes. Check the device’s pairing instructions.</p>
+              <p id="blePairingHint" class="action-desc mb-2" hidden>Put the device in Bluetooth pairing mode near the Homebridge host or configured Bluetooth radio companion. An enabled Linux Bluetooth adapter with BlueZ access is required. This beta supports the eWeLink WHDZ04 metering plug (LN-882-MPS, UIID 182).</p>
+              <div id="bleDeviceField" class="form-group" hidden>
+                <label for="bleDeviceSelect">Detected Bluetooth Device</label>
+                <select id="bleDeviceSelect" class="form-control"></select>
+              </div>
               <div class="form-group">
                 <label for="pairingSsid">2.4 GHz Wi-Fi Network (SSID)</label>
                 <input id="pairingSsid" class="form-control" type="text" maxlength="32" spellcheck="false" autocapitalize="off" autocomplete="off">
@@ -842,7 +847,8 @@
       }
       const updatePairingControls = () => {
         const mode = pairingMode()
-        const native = mode === 'quick' || mode === 'ap'
+        const native = mode === 'quick' || mode === 'ap' || mode === 'ble'
+        const ble = mode === 'ble'
         const quick = mode === 'quick'
         const zigbee = mode === 'zigbee'
         const blocked = cloudBusy || !cloudInventory.homes.length
@@ -851,6 +857,9 @@
         field('nativeWifiPairing').hidden = !native
         field('quickPairingHint').hidden = !quick
         field('apPairingHint').hidden = mode !== 'ap'
+        field('blePairingHint').hidden = !ble
+        field('bleDeviceField').hidden = !ble || !pairingAttempt?.devices?.length
+        field('bleDeviceSelect').disabled = blocked || !ble || !!pairingAttempt?.submitted
         field('quickPairingFields').hidden = !quick
         field('helperPairing').hidden = mode !== 'helper'
         field('zigbeePairing').hidden = !zigbee
@@ -870,12 +879,12 @@
         field('pairingTransfer').required = mode === 'helper'
         field('downloadPairingHelper').disabled = cloudBusy
         for (const id of ['pairingSsid', 'pairingPassword']) {
-          field(id).disabled = blocked || !native || (quick && !!pairingAttempt) || (mode === 'ap' && pairingAttempt?.submitted && !pairingAttempt.retry)
+          field(id).disabled = blocked || !native || (quick && !!pairingAttempt) || ((mode === 'ap' || ble) && pairingAttempt?.submitted && !pairingAttempt.retry)
         }
         for (const id of ['pairingBssid', 'pairingInterface']) {
           field(id).disabled = blocked || !quick || !!pairingAttempt
         }
-        field('detectPairingDevice').textContent = pairingAttempt ? 'Detect Another Device' : 'Detect Device'
+        field('detectPairingDevice').textContent = ble ? 'Scan for Bluetooth Devices' : pairingAttempt ? 'Detect Another Device' : 'Detect Device'
         field('detectPairingDevice').disabled = blocked || !native || (quick && !pairingOptions.interfaces.length)
         field('checkPairingStatus').hidden = !native || !pairingAttempt?.submitted
         field('checkPairingStatus').disabled = cloudBusy
@@ -891,13 +900,14 @@
         field('cancelGatewayPairing').disabled = cloudBusy
         field('gatewayPairingHint').textContent = gateway?.reason || (gatewayOptions.length ? '' : 'No matching eWeLink gateway found.')
         field('registerDevice').hidden = zigbee
-        field('registerDevice').disabled = blocked || zigbee || (native && (!pairingAttempt || pairingAttempt.submitted && !pairingAttempt.retry))
+        field('registerDevice').disabled = blocked || zigbee || (native && (!pairingAttempt?.deviceId || pairingAttempt.submitted && !pairingAttempt.retry))
         field('registerDevice').textContent = mode === 'helper' || mode === 'wifi' || mode === 'gsm'
           ? 'Register Device' : pairingAttempt?.retry ? 'Retry Pairing' : 'Pair Device'
         field('helperRegion').textContent = pairingOptions.region ? 'Account region: ' + pairingOptions.region : ''
       }
       const clearPairingAttempt = () => {
         pairingAttempt = null
+        replaceOptions(field('bleDeviceSelect'), [])
         field('pairingPassword').value = ''
         field('pairingStatus').textContent = ''
         field('registrationStatus').textContent = ''
@@ -1204,13 +1214,33 @@
         field('pairingStatus').classList.toggle('text-danger', result.provisioning === 'rejected')
       }
       field('detectPairingDevice').addEventListener('click', () => {
+        const mode = pairingMode()
+        if (mode === 'ble') {
+          pairingAttempt = null
+          replaceOptions(field('bleDeviceSelect'), [])
+          cloudAction('pairingStatus', 'Scanning for nearby Bluetooth pairing devices…', async (status) => {
+            const result = await managementRequest('/scanBleDevices')
+            pairingAttempt = { ...result, mode }
+            replaceOptions(field('bleDeviceSelect'), [
+              { value: '', label: 'Select a detected device' },
+              ...result.devices.map(device => ({ value: device.id, label: device.name })),
+            ])
+            if (result.devices.length === 1) {
+              field('bleDeviceSelect').value = result.devices[0].id
+              pairingAttempt.deviceId = result.devices[0].id
+            }
+            status.textContent = result.devices.length
+              ? 'Select the device, fill in the Wi-Fi settings and choose its account location.'
+              : 'No Bluetooth pairing devices found. Put the target device close to the Homebridge host and scan again.'
+          })
+          return
+        }
         if (pairingAttempt) {
           clearPairingAttempt()
           updateCloudControls()
           field('pairingSsid').focus()
           return
         }
-        const mode = pairingMode()
         if (mode === 'quick' && (!field('pairingSsid').value || !field('pairingBssid').value || !field('pairingInterface').value)) {
           field('pairingStatus').textContent = 'Enter the 2.4 GHz Wi-Fi network, router BSSID and Homebridge interface.'
           return
@@ -1230,12 +1260,22 @@
           }
         })
       })
+      field('bleDeviceSelect').addEventListener('change', () => {
+        if (pairingAttempt?.mode === 'ble') {
+          pairingAttempt.deviceId = field('bleDeviceSelect').value
+          updateCloudControls()
+        }
+      })
       field('checkPairingStatus').addEventListener('click', () => {
         if (!pairingAttempt) return
         cloudAction('pairingStatus', 'Checking device connection…', async (status) => {
           const id = pairingAttempt.deviceId
           if (pairingAttempt.mode === 'ap') {
             const result = await managementRequest('/getCompatibleWifiStatus', { pairingToken: pairingAttempt.pairingToken, deviceId: id })
+            pairingFeedback(result)
+          }
+          if (pairingAttempt.mode === 'ble') {
+            const result = await managementRequest('/getBlePairingStatus', { scanToken: pairingAttempt.scanToken, deviceId: id })
             pairingFeedback(result)
           }
           await refreshCloudInventory(id)
@@ -1323,6 +1363,25 @@
           return
         }
         const target = { name, familyId, ...(roomId ? { roomId } : {}) }
+        if (kind === 'ble') {
+          if (!pairingAttempt?.deviceId || pairingAttempt.mode !== 'ble' || pairingAttempt.submitted || !validateWifiInput()) return
+          const id = pairingAttempt.deviceId
+          const request = { ...target, ...wifiCredentials(), scanToken: pairingAttempt.scanToken, deviceId: id }
+          pairingAttempt.submitted = true
+          cloudAction('pairingStatus', 'Authenticating the device and connecting it to Wi-Fi…', async () => {
+            try {
+              const result = await managementRequest('/pairBleDevice', request)
+              pairingFeedback(result)
+              await refreshCloudInventory(id)
+            } catch (error) {
+              field('pairingStatus').textContent = error.message + ' Check the account status before rescanning.'
+              field('pairingStatus').classList.add('text-danger')
+            } finally {
+              field('pairingPassword').value = ''
+            }
+          })
+          return
+        }
         if (kind === 'quick' || kind === 'ap') {
           if (!pairingAttempt || pairingAttempt.mode !== kind || (pairingAttempt.submitted && !pairingAttempt.retry)) return
           if (kind === 'ap' && !validateWifiInput()) return

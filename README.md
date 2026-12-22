@@ -25,19 +25,32 @@ Open **Homebridge → Plugins → eWeLink → Settings → My Devices**. The tab
 
 In **Settings → My Devices**, choose the running eWeLink account and use **Refresh Devices**. The account inventory includes device names, homes, rooms, online status, and reported firmware versions. Refresh imports newly discovered supported devices into Homebridge and existing Matter bridges. Devices excluded by the plugin configuration remain excluded; if initialization fails, restart the bridge after resolving the configuration issue.
 
+- **Bluetooth-assisted Wi-Fi (beta).** Select Bluetooth, scan for a nearby device, choose the target, and enter the 2.4 GHz Wi-Fi settings, name, home, and room. This profile supports the eWeLink WHDZ04 plug (LN-882-MPS, UIID 182). Homebridge performs Bluetooth provisioning using an enabled Linux BlueZ adapter accessible to its process over the system D-Bus. For container deployments the host must expose its Bluetooth service and grant the process access. A Bluetooth-capable Linux companion can also provide the radio through an authenticated loopback connection over an SSH tunnel. The phone only needs access to the Homebridge web interface.
 - **Wi-Fi Quick Pairing.** Put the target device in Quick Pairing mode. Enter the 2.4 GHz SSID, password, and router BSSID, and select the Homebridge network interface. The plugin sends the ESPTouch v1 provisioning sequence, reads the detected device's factory identity, registers it to your account, and configures the regional cloud dispatch. The router needs to forward pairing multicast onto the 2.4 GHz network. Use a trusted network and put just one target device into pairing mode.
 - **Wi-Fi Compatible Mode.** Use a separate Wi-Fi adapter connected to the device's temporary ITEAD hotspot while Homebridge retains its regular network connection. The plugin detects the device, registers it, sends the router credentials, and checks online status. If the Homebridge host cannot join the hotspot, download the standalone Node.js pairing helper from the settings page. Use `node ewelink-wifi-pairing.mjs inspect` on a nearby computer, register the resulting device information in Homebridge, and use `node ewelink-wifi-pairing.mjs provision` to finish on the same hotspot. The helper requires Node.js 22 or newer.
-- **Zigbee.** An account-owned NSPanel Pro with a verified local API can open its Zigbee pairing window directly after authorization on the panel. ZBBridge-U with its supported local portal and NSPanel Pro with portal firmware can pair through their own local web interface. The plugin checks the account for new child devices belonging to that gateway and imports them.
+- **Zigbee.** An account-owned NSPanel Pro with a verified local API can open its Zigbee pairing window directly after authorization on the panel. ZBBridge-U, Bridge Max (Bridge-M), Bridge Max Turbo (Bridge-MT) with their supported local portals, and NSPanel Pro with portal firmware can pair through their own local web interface. The plugin checks the account for new child devices belonging to that gateway and imports them.
 - **Other registration.** Enter a supported GSM device's QR ID or register an already provisioned Wi-Fi device with its device ID, chip ID, and digest.
 
 - **Name and room.** Select an owned device, edit the name or choose a room in its current eWeLink home, and save. The plugin reads back each requested field. Changes are reflected in the MatterDesk source metadata. Use MatterDesk's sync editor for HomeKit-authorized name and room changes.
 - **Firmware.** Check for a vendor-provided firmware update, review the reported target version and confirm the upgrade while the device is online. Keep the device powered until the status confirms the new firmware version. If the bridge restarts during an update, check the firmware again after reconnection.
 
-Bluetooth-only provisioning and older stock ZBBridge/ZBBridge-P child enrollment have no verified compatible pairing path in this version. The device picker reports the supported routes for detected gateways.
+The Bluetooth beta currently covers the WHDZ04 Bluetooth-assisted Wi-Fi profile. Bluetooth-only devices and older stock ZBBridge/ZBBridge-P child enrollment require additional protocol support. The device picker reports the supported routes for detected gateways.
 
 Device management and pairing use the authenticated session of the running plugin. It requires saved cloud credentials and a running bridge. Firmware upgrades also require an active cloud WebSocket. Shared devices are displayed with read-only management controls. The existing cached device ID and network table remains available without a cloud query.
 
 [Official eWeLink device management API](https://github.com/CoolKit-Technologies/eWeLink-API/blob/main/en/APICenterV2.md) · [CoLink pairing protocol](https://github.com/CoolKit-Technologies/DevDocs/tree/master/CoLink/doc) · [NSPanel Pro local API](https://help.sonoff.tech/docs/NSPanel-Pro-API) · [ZBBridge-U local web pairing](https://sonoff.tech/blogs/news/a-bridge-that-works-without-an-app-meet-the-local-web-of-zbbridge-u)
+
+### Bluetooth radio companion
+
+When the Homebridge host has no Bluetooth adapter, run the helper from the installed plugin package on a Bluetooth-capable Linux computer. Choose a private random shared token (for example, a 32-byte hexadecimal token), store it in an owner-only file, and launch the helper using Node.js:
+
+```sh
+EWELINK_BLE_RADIO_PORT=24179 EWELINK_BLE_RADIO_TOKEN_FILE=/path/to/private/token \
+  node /path/to/homebridge-ewelink/lib/homebridge-ui/ble-radio-helper.js
+ssh -NT -o ExitOnForwardFailure=yes -R 127.0.0.1:24179:127.0.0.1:24179 user@homebridge-host
+```
+
+The helper listens only on the companion's loopback interface. The reverse SSH tunnel makes the radio available to Homebridge on its own host loopback interface. For a container, make that loopback endpoint accessible inside the Homebridge container (for example, a host-networked container). Store `{"port":24179,"token":"<matching private token>"}` in `ewelink-ble-radio.json` in the Homebridge storage directory with permissions `0600`, then restart the eWeLink child bridge. Keep the companion and tunnel running while using Bluetooth pairing.
 
 ## Matter devices
 

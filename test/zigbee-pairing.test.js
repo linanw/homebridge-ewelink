@@ -130,6 +130,73 @@ describe('stock Zigbee gateway pairing', () => {
     expect((await pairing.list()).gateways[0]).toMatchObject({ supported: true, portalUrl: `http://zbbridgeu-${ultra}.local/` })
   })
 
+  it('offers the official stock Bridge Max and Turbo browser portals only for exact authenticated SONOFF models', async () => {
+    const max = gateway('1000100001', 901, '1.0.0')
+    const turbo = gateway('1000100002', 902, '1.0.0', { localIP: '192.168.1.22' })
+    const counterfeit = gateway('1000100003', 901, '1.0.0')
+    const similar = gateway('1000100004', 901, '1.0.0')
+    const legacy = gateway('1000100005', 66, '1.0.0')
+    max.itemData.productModel = 'Bridge-M'
+    turbo.itemData.productModel = 'Bridge-MT'
+    counterfeit.itemData.productModel = 'Bridge-M'
+    counterfeit.itemData.brandName = 'Other vendor'
+    similar.itemData.productModel = 'Bridge-M compatible'
+    similar.itemData.name = 'Bridge-M'
+    legacy.itemData.productModel = 'Bridge-M'
+    const rows = [
+      max,
+      turbo,
+      counterfeit,
+      similar,
+      legacy,
+    ]
+    const { pairing } = fixture(rows)
+
+    const { gateways } = await pairing.list()
+    expect(gateways).toHaveLength(3)
+    expect(gateways[0]).toMatchObject({
+      id: '1000100001',
+      supported: true,
+      directAvailable: false,
+      portalUrl: 'http://bridgem.local/',
+    })
+    expect(gateways[1]).toMatchObject({
+      id: '1000100002',
+      supported: true,
+      directAvailable: false,
+      portalUrl: 'http://192.168.1.22/',
+    })
+    expect(gateways[2]).toMatchObject({ id: '1000100005', supported: false })
+    await expect(pairing.start({ gatewayId: '1000100001', method: 'direct' })).rejects.toThrow('Direct NSPanel Pro pairing requires')
+    const session = await pairing.start({ gatewayId: '1000100001', method: 'portal' })
+    expect(session).toMatchObject({ portalUrl: 'http://bridgem.local/', status: 'awaiting-portal' })
+    rows.push(child('max-child', '1000100001'), child('turbo-child', '1000100002'))
+    expect(await pairing.status(session)).toMatchObject({
+      status: 'found',
+      devices: [
+        { id: 'max-child' },
+      ],
+    })
+  })
+
+  it('requires a known local address when multiple same-family Max gateways share a default hostname', async () => {
+    const first = gateway('1000100001', 901, '1.0.0')
+    const second = gateway('1000100002', 901, '1.0.0', { localIP: '192.168.1.23' })
+    const turbo = gateway('1000100003', 902, '1.0.0', { localIP: '8.8.8.8' })
+    first.itemData.productModel = 'Bridge-M'
+    second.itemData.productModel = 'Bridge-M'
+    turbo.itemData.productModel = 'Bridge-MT'
+    const { pairing } = fixture([first, second, turbo])
+    const { gateways } = await pairing.list()
+    expect(gateways[0]).toMatchObject({
+      supported: false,
+      portalUrl: '',
+      reason: expect.stringContaining('Multiple gateways'),
+    })
+    expect(gateways[1]).toMatchObject({ supported: true, portalUrl: 'http://192.168.1.23/' })
+    expect(gateways[2]).toMatchObject({ supported: true, portalUrl: 'http://bridgemt.local/' })
+  })
+
   it('prefers a validated live LAN address and rejects arbitrary public or malformed addresses', async () => {
     const rows = [
       gateway(ultra, 243, '1.15.0', { localIP: 'http://evil.example' }),
