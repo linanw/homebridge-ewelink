@@ -198,11 +198,66 @@ async function testManagement(plugin, storage, bridgePort) {
     assert.equal(refreshed.devices.find(device => device.id === deviceId).name, 'New fixture meter')
     assert.equal(refreshed.devices.find(device => device.id === deviceId).firmware, '2.0.0')
 
+    const pairingOptions = await request('/getPairingOptions')
+    assert.equal(pairingOptions.region, 'eu')
+    const helper = await call('/getWifiPairingHelper')
+    assert.equal(helper.filename, 'ewelink-wifi-pairing.mjs')
+    assert.match(helper.script, /sendPairingInfo/)
+
+    const ap = await request('/detectCompatibleWifi')
+    assert.equal(ap.deviceId, '1000000007')
+    assert.doesNotMatch(JSON.stringify(ap), /factory-key|digest|apikey/)
+    const compatible = await request('/pairCompatibleWifi', {
+      pairingToken: ap.pairingToken,
+      deviceId: ap.deviceId,
+      name: 'Compatible fixture',
+      familyId: 'family1',
+      roomId: 'room2',
+      ssid: 'FixtureAP',
+      password: 'fixture-ap-password',
+    })
+    assert.equal(compatible.status, 'verified')
+    assert.equal(compatible.online, true)
+    assert.equal(compatible.provisioning, 'accepted')
+    assert.doesNotMatch(JSON.stringify(compatible), /fixture-ap-password|factory-key|digest|apikey/)
+    const compatibleStatus = await request('/getCompatibleWifiStatus', { pairingToken: ap.pairingToken, deviceId: ap.deviceId })
+    assert.equal(compatibleStatus.status, 'verified')
+
+    // An assigned private non-loopback address is needed for the Quick-pairing
+    // transport even though the fixture intercepts every ESPTouch datagram.
+    // It is available on the hosted runners and ordinary LAN-connected hosts.
+    assert.ok(pairingOptions.interfaces.length, 'The Quick Wi-Fi fixture needs a private IPv4 network interface')
+    const quickDevice = await request('/detectQuickWifi', {
+      ssid: 'FixtureQuick',
+      password: 'fixture-quick-password',
+      bssid: '02:03:04:05:06:07',
+      localAddress: pairingOptions.interfaces[0].address,
+    })
+    assert.equal(quickDevice.deviceId, '1000000008')
+    assert.doesNotMatch(JSON.stringify(quickDevice), /fixture-quick-password|factory-key|digest|apikey/)
+    const quick = await request('/pairQuickWifi', {
+      token: quickDevice.token,
+      deviceId: quickDevice.deviceId,
+      name: 'Quick fixture',
+      familyId: 'family1',
+      roomId: 'room2',
+    })
+    assert.equal(quick.status, 'verified')
+    assert.equal(quick.online, true)
+    assert.equal(quick.provisioning, 'accepted')
+    const paired = await request('/getManageableDevices')
+    for (const id of [ap.deviceId, quickDevice.deviceId]) {
+      const device = paired.devices.find(device => device.id === id)
+      assert.ok(device?.imported && device.online)
+      assert.equal(device.roomId, 'room2')
+    }
+
     for (let attempt = 0; attempt < 50; attempt++) {
       const response = await fetch(`http://127.0.0.1:${bridgePort}/accessories`)
       const { accessories } = await response.json()
       const added = accessories.some(accessory => accessory.services.some(service => service.characteristics.some(characteristic => characteristic.type === '23' && characteristic.value === 'Added fixture')))
-      if (accessories.length === 7 && added) {
+      const paired = ['Compatible fixture', 'Quick fixture'].every(name => accessories.some(accessory => accessory.services.some(service => service.characteristics.some(characteristic => characteristic.type === '23' && characteristic.value === name))))
+      if (accessories.length === 9 && added && paired) {
         return
       }
       await delay(200)
@@ -302,7 +357,7 @@ async function main() {
     await fs.mkdir(managementStorage)
     config.bridge.matter = { enabled: true, port: await port() }
     await bridge(path.join(dir, 'fork'), managementStorage, path.join(dir, 'host/node_modules/homebridge/bin/homebridge.js'), config, true, 'off', testManagement)
-    process.stdout.write('Verified installed plugin UI IPC, cloud inventory, safe network directory, metadata readback, firmware readback and live import of a newly registered device.\n')
+    process.stdout.write('Verified installed plugin UI IPC, cloud inventory, safe network directory, metadata readback, firmware readback and live import of direct registration and app-free Compatible and Quick Wi-Fi pairing.\n')
   } finally {
     await fs.rm(dir, { recursive: true, force: true })
   }

@@ -148,20 +148,86 @@
     <details id="cloudOnboarding" class="border-top border-bottom mb-3">
       <summary>Add a New Device</summary>
       <div class="pb-3">
-        <p class="mb-2">For Wi-Fi, Bluetooth or Zigbee devices, put the device into pairing mode and add it using the eWeLink app. For Zigbee, open your gateway in the app and add the sub-device there.</p>
-        <p class="text-muted action-desc mb-2">Refresh Devices after pairing to discover newly added supported devices. Refresh also loads the homes needed for advanced registration.</p>
-        <button id="refreshAfterPairing" type="button" class="btn btn-outline-primary m-0">Find Paired Devices</button>
+        <p class="mb-2">Pair supported devices without the eWeLink mobile app.</p>
+        <p class="text-muted action-desc mb-2">Load the account’s homes and the available pairing methods. New supported devices are imported after pairing.</p>
+        <button id="refreshAfterPairing" type="button" class="btn btn-outline-primary m-0">Load Pairing Options</button>
         <details id="advancedRegistration" class="mt-3" hidden>
-          <summary>Advanced Device Registration</summary>
-          <p class="text-muted action-desc mb-2">Register a pre-provisioned Wi-Fi device with its provisioning values, or a supported GSM device using its QR code.</p>
+          <summary>Device Pairing</summary>
           <form id="registerDeviceForm" autocomplete="off">
             <div class="form-group">
               <label for="registrationKind">Device Type</label>
               <select id="registrationKind" name="kind" class="form-control">
-                <option value="wifi">Pre-provisioned Wi-Fi Device</option>
-                <option value="gsm">GSM Device (QR Code)</option>
+                <option value="quick">Wi-Fi — Quick Pairing</option>
+                <option value="ap">Wi-Fi — Compatible Mode (Device Hotspot)</option>
+                <option value="helper">Wi-Fi — Pair from a Separate Computer</option>
+                <option value="zigbee">Zigbee — Gateway Pairing</option>
+                <option value="gsm">GSM — QR Code</option>
+                <option value="wifi">Manual Cloud Registration</option>
               </select>
             </div>
+            <div id="nativeWifiPairing" hidden>
+              <p id="quickPairingHint" class="action-desc mb-2">Put just the target device in Quick Pairing mode. Use your 2.4 GHz router’s BSSID and a Homebridge network interface on the same LAN. The router must forward pairing broadcasts to Wi-Fi. Use a trusted local network.</p>
+              <p id="apPairingHint" class="action-desc mb-2" hidden>Put the device in Compatible Pairing mode until its ITEAD hotspot appears. Connect a separate Wi-Fi adapter on the Homebridge host to the hotspot (default password 12345678), keeping its usual LAN connection online.</p>
+              <p class="text-muted action-desc mb-2">Some Bluetooth-only devices do not support these pairing modes. Check the device’s pairing instructions.</p>
+              <div class="form-group">
+                <label for="pairingSsid">2.4 GHz Wi-Fi Network (SSID)</label>
+                <input id="pairingSsid" class="form-control" type="text" maxlength="32" spellcheck="false" autocapitalize="off" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="pairingPassword">Wi-Fi Password</label>
+                <input id="pairingPassword" class="form-control" type="password" maxlength="64" autocomplete="new-password">
+              </div>
+              <div id="quickPairingFields" class="management-fields">
+                <div class="form-group">
+                  <label for="pairingBssid">Router BSSID (2.4 GHz MAC)</label>
+                  <input id="pairingBssid" class="form-control" type="text" maxlength="17" placeholder="00:11:22:33:44:55" spellcheck="false" autocapitalize="off">
+                </div>
+                <div class="form-group">
+                  <label for="pairingInterface">Homebridge Network Interface</label>
+                  <select id="pairingInterface" class="form-control"></select>
+                </div>
+              </div>
+              <div class="management-actions mb-2">
+                <button id="detectPairingDevice" type="button" class="btn btn-outline-primary m-0">Detect Device</button>
+                <button id="checkPairingStatus" type="button" class="btn btn-outline-primary m-0" hidden>Check Connection</button>
+              </div>
+              <p id="pairingStatus" role="status" aria-live="polite" class="management-value action-desc mb-3"></p>
+            </div>
+            <div id="helperPairing" hidden>
+              <p class="action-desc mb-2">Use a Wi-Fi-capable computer with Node.js 22 or newer if Homebridge cannot connect to the device’s temporary hotspot.</p>
+              <button id="downloadPairingHelper" type="button" class="btn btn-outline-primary m-0 mb-3">Download Pairing Helper</button>
+              <ol class="action-desc pl-4">
+                <li>Connect the computer to the device’s ITEAD hotspot and run <code>node ewelink-wifi-pairing.mjs inspect</code>. Save the registration JSON.</li>
+                <li>Reconnect to your regular network. Paste the inspected device information below and register it to your account.</li>
+                <li>After registration, reconnect to the same device’s hotspot (enter pairing mode again if needed) and run <code>node ewelink-wifi-pairing.mjs provision</code>.</li>
+              </ol>
+              <p id="helperRegion" class="action-desc management-value mb-2"></p>
+              <div class="form-group">
+                <label for="pairingTransfer">Device Registration Information</label>
+                <textarea id="pairingTransfer" class="form-control" rows="3" spellcheck="false" autocomplete="off"></textarea>
+              </div>
+            </div>
+            <div id="zigbeePairing" hidden>
+              <p class="action-desc mb-2">Select a gateway with a local pairing interface. Put the Zigbee device in pairing mode close to that gateway.</p>
+              <div class="form-group">
+                <label for="pairingGateway">Zigbee Gateway</label>
+                <select id="pairingGateway" class="form-control"></select>
+              </div>
+              <div class="form-group" id="gatewayPairingMethodField" hidden>
+                <label for="pairingGatewayMethod">Pairing Method</label>
+                <select id="pairingGatewayMethod" class="form-control"></select>
+              </div>
+              <p id="gatewayPairingHint" class="action-desc text-muted management-value mb-2"></p>
+              <div class="management-actions mb-2">
+                <button id="prepareGatewayPairing" type="button" class="btn btn-outline-primary m-0">Start Pairing Session</button>
+                <a id="openGatewayPairing" class="btn btn-primary m-0" href="#" target="_blank" rel="noopener noreferrer" hidden>Open Gateway Pairing</a>
+                <button id="authorizeGatewayPairing" type="button" class="btn btn-primary m-0" hidden>Request Gateway Authorization</button>
+                <button id="checkGatewayPairing" type="button" class="btn btn-outline-primary m-0" hidden>Check for New Devices</button>
+                <button id="cancelGatewayPairing" type="button" class="btn btn-outline-secondary m-0" hidden>Finish Session</button>
+              </div>
+              <p id="gatewayPairingStatus" role="status" aria-live="polite" class="management-value action-desc mb-2"></p>
+            </div>
+            <div id="pairingDestination">
             <div class="form-group">
               <label for="registrationName">Device Name</label>
               <input id="registrationName" name="name" class="form-control" type="text" maxlength="160" required>
@@ -175,6 +241,7 @@
                 <label for="registrationRoom">Room (Optional)</label>
                 <select id="registrationRoom" name="roomId" class="form-control"></select>
               </div>
+            </div>
             </div>
             <div id="wifiRegistrationFields">
               <div class="management-fields">
@@ -198,7 +265,7 @@
               <input id="registrationQr" name="qrCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" aria-describedby="registrationQrHint">
               <small id="registrationQrHint" class="form-text text-muted">Paste the scanned QR code URL or GSM identifier.</small>
             </div>
-            <button id="registerDevice" type="submit" class="btn btn-primary m-0">Register Device</button>
+            <button id="registerDevice" type="submit" class="btn btn-primary m-0">Pair Device</button>
             <p id="registrationStatus" role="status" aria-live="polite" class="action-desc management-value mt-2 mb-0"></p>
           </form>
         </details>
@@ -716,6 +783,12 @@
       let cloudInventory = { homes: [], devices: [] }
       let cloudBusy = false
       const firmwareResults = new Map()
+      let pairingOptions = { interfaces: [], region: '' }
+      let pairingAttempt = null
+      let gatewayOptions = []
+      let gatewayAttempt = null
+      const pairingMode = () => field('registrationKind').value
+      const selectedGateway = () => gatewayOptions.find(gateway => gateway.id === field('pairingGateway').value)
 
       const replaceOptions = (select, choices) => {
         select.replaceChildren()
@@ -753,7 +826,7 @@
         const canStart = device?.canUpgrade && firmware?.available && firmware.online && firmware.latestVersion && !pending && firmware.status !== 'verified'
         const canMove = device?.canMove && selectedCloudHome(device)?.rooms.length > 0
         field('cloudManagement').setAttribute('aria-busy', String(cloudBusy))
-        field('cloudAccountSelect').disabled = cloudBusy || !cloudInstances.length
+        field('cloudAccountSelect').disabled = cloudBusy || !cloudInstances.length || !!gatewayAttempt
         field('refreshCloudDevices').disabled = cloudBusy
         field('refreshAfterPairing').disabled = cloudBusy
         field('cloudDeviceSelect').disabled = cloudBusy
@@ -765,19 +838,104 @@
         field('reviewCloudFirmware').disabled = cloudBusy
         field('confirmCloudFirmware').disabled = cloudBusy || !canStart
         field('cancelCloudFirmware').disabled = cloudBusy
-        const wifi = field('registrationKind').value === 'wifi'
-        field('registrationKind').disabled = cloudBusy
-        for (const id of ['registrationName', 'registrationFamily', 'registrationRoom', 'registerDevice']) {
-          field(id).disabled = cloudBusy || !cloudInventory.homes.length
+        updatePairingControls()
+      }
+      const updatePairingControls = () => {
+        const mode = pairingMode()
+        const native = mode === 'quick' || mode === 'ap'
+        const quick = mode === 'quick'
+        const zigbee = mode === 'zigbee'
+        const blocked = cloudBusy || !cloudInventory.homes.length
+        const gateway = selectedGateway()
+        field('registrationKind').disabled = cloudBusy || !!gatewayAttempt
+        field('nativeWifiPairing').hidden = !native
+        field('quickPairingHint').hidden = !quick
+        field('apPairingHint').hidden = mode !== 'ap'
+        field('quickPairingFields').hidden = !quick
+        field('helperPairing').hidden = mode !== 'helper'
+        field('zigbeePairing').hidden = !zigbee
+        field('pairingDestination').hidden = zigbee
+        field('wifiRegistrationFields').hidden = mode !== 'wifi'
+        field('gsmRegistrationFields').hidden = mode !== 'gsm'
+        for (const id of ['registrationName', 'registrationFamily', 'registrationRoom']) {
+          field(id).disabled = blocked || zigbee || (native && !!pairingAttempt?.submitted)
         }
         for (const id of ['registrationId', 'registrationChip', 'registrationDigest']) {
-          field(id).disabled = cloudBusy || !wifi
-          field(id).required = wifi
+          field(id).disabled = blocked || mode !== 'wifi'
+          field(id).required = mode === 'wifi'
         }
-        field('registrationQr').disabled = cloudBusy || wifi
-        field('registrationQr').required = !wifi
-        field('wifiRegistrationFields').hidden = !wifi
-        field('gsmRegistrationFields').hidden = wifi
+        field('registrationQr').disabled = blocked || mode !== 'gsm'
+        field('registrationQr').required = mode === 'gsm'
+        field('pairingTransfer').disabled = blocked || mode !== 'helper'
+        field('pairingTransfer').required = mode === 'helper'
+        field('downloadPairingHelper').disabled = cloudBusy
+        for (const id of ['pairingSsid', 'pairingPassword']) {
+          field(id).disabled = blocked || !native || (quick && !!pairingAttempt) || (mode === 'ap' && pairingAttempt?.submitted && !pairingAttempt.retry)
+        }
+        for (const id of ['pairingBssid', 'pairingInterface']) {
+          field(id).disabled = blocked || !quick || !!pairingAttempt
+        }
+        field('detectPairingDevice').textContent = pairingAttempt ? 'Detect Another Device' : 'Detect Device'
+        field('detectPairingDevice').disabled = blocked || !native || (quick && !pairingOptions.interfaces.length)
+        field('checkPairingStatus').hidden = !native || !pairingAttempt?.submitted
+        field('checkPairingStatus').disabled = cloudBusy
+        field('pairingGateway').disabled = blocked || !zigbee || !!gatewayAttempt
+        field('pairingGatewayMethod').disabled = blocked || !zigbee || !!gatewayAttempt
+        field('prepareGatewayPairing').disabled = blocked || !zigbee || !gateway?.supported || !!gatewayAttempt
+        field('openGatewayPairing').hidden = !zigbee || gatewayAttempt?.method === 'direct' || !gatewayAttempt?.portalUrl
+        field('authorizeGatewayPairing').hidden = !zigbee || gatewayAttempt?.status !== 'awaiting-authorization'
+        field('authorizeGatewayPairing').disabled = cloudBusy
+        field('checkGatewayPairing').hidden = !zigbee || !gatewayAttempt || gatewayAttempt.status === 'awaiting-authorization'
+        field('checkGatewayPairing').disabled = cloudBusy
+        field('cancelGatewayPairing').hidden = !zigbee || !gatewayAttempt
+        field('cancelGatewayPairing').disabled = cloudBusy
+        field('gatewayPairingHint').textContent = gateway?.reason || (gatewayOptions.length ? '' : 'No matching eWeLink gateway found.')
+        field('registerDevice').hidden = zigbee
+        field('registerDevice').disabled = blocked || zigbee || (native && (!pairingAttempt || pairingAttempt.submitted && !pairingAttempt.retry))
+        field('registerDevice').textContent = mode === 'helper' || mode === 'wifi' || mode === 'gsm'
+          ? 'Register Device' : pairingAttempt?.retry ? 'Retry Pairing' : 'Pair Device'
+        field('helperRegion').textContent = pairingOptions.region ? 'Account region: ' + pairingOptions.region : ''
+      }
+      const clearPairingAttempt = () => {
+        pairingAttempt = null
+        field('pairingPassword').value = ''
+        field('pairingStatus').textContent = ''
+        field('registrationStatus').textContent = ''
+      }
+      const clearGatewayAttempt = () => {
+        gatewayAttempt = null
+        field('openGatewayPairing').removeAttribute('href')
+        field('gatewayPairingStatus').textContent = ''
+      }
+      const loadPairingOptions = async () => {
+        const previous = field('pairingInterface').value
+        pairingOptions = await managementRequest('/getPairingOptions')
+        replaceOptions(field('pairingInterface'), pairingOptions.interfaces.map(iface => ({
+          value: iface.address,
+          label: iface.name + ' (' + iface.address + ')',
+        })))
+        if (pairingOptions.interfaces.some(iface => iface.address === previous)) field('pairingInterface').value = previous
+        updatePairingControls()
+      }
+      const renderGatewayMethods = () => {
+        const gateway = selectedGateway()
+        const options = []
+        if (gateway?.directAvailable) options.push({ value: 'direct', label: 'Direct gateway pairing' })
+        if (gateway?.portalUrl) options.push({ value: 'portal', label: 'Gateway local web page' })
+        replaceOptions(field('pairingGatewayMethod'), options)
+        field('gatewayPairingMethodField').hidden = options.length < 2
+      }
+      const loadGatewayOptions = async () => {
+        const result = await managementRequest('/getZigbeeGateways')
+        const previous = field('pairingGateway').value
+        gatewayOptions = result.gateways || []
+        replaceOptions(field('pairingGateway'), gatewayOptions.map(gateway => ({
+          value: gateway.id,
+          label: (gateway.name || gateway.model) + ' (' + gateway.id + ')',
+        })))
+        if (gatewayOptions.some(gateway => gateway.id === previous)) field('pairingGateway').value = previous
+        renderGatewayMethods()
+        updatePairingControls()
       }
       const cloudAction = async (statusId, message, action) => {
         if (cloudBusy) return
@@ -884,6 +1042,10 @@
           field('cloudStatus').textContent += ' Some devices could not be retrieved. Refresh again to obtain the full inventory.'
         }
         field('cloudStatus').classList.remove('text-danger')
+        if (inventory.homes.length) {
+          await loadPairingOptions().catch(() => undefined)
+          if (pairingMode() === 'zigbee') await loadGatewayOptions().catch(() => undefined)
+        }
         if (field('pageDevices').style.display !== 'none') {
           await refreshCachedAccessories().catch(() => homebridge.toast.error('Could not refresh the cached accessory list.', 'My Devices'))
         }
@@ -891,7 +1053,10 @@
       const resetCloudInventory = () => {
         firmwareResults.clear()
         field('registerDeviceForm').reset()
-        field('registrationStatus').textContent = ''
+        pairingOptions = { interfaces: [], region: '' }
+        gatewayOptions = []
+        clearPairingAttempt()
+        clearGatewayAttempt()
         renderCloudInventory({ homes: [], devices: [] })
         field('cloudStatus').classList.remove('text-danger')
         field('cloudStatus').textContent = cloudInstances.length
@@ -922,7 +1087,17 @@
       field('cloudDeviceSelect').addEventListener('change', renderCloudDevice)
       field('cloudDeviceName').addEventListener('input', updateCloudControls)
       field('cloudDeviceRoom').addEventListener('change', updateCloudControls)
-      field('registrationKind').addEventListener('change', updateCloudControls)
+      field('registrationKind').addEventListener('change', () => {
+        clearPairingAttempt()
+        clearGatewayAttempt()
+        updateCloudControls()
+        if (pairingMode() === 'zigbee' && cloudInventory.homes.length) {
+          cloudAction('gatewayPairingStatus', 'Loading gateways…', async () => {
+            await loadGatewayOptions()
+            field('gatewayPairingStatus').textContent = ''
+          })
+        }
+      })
       field('registrationFamily').addEventListener('change', renderRegistrationRooms)
       for (const id of ['refreshCloudDevices', 'refreshAfterPairing']) {
         field(id).addEventListener('click', async () => {
@@ -1001,31 +1176,202 @@
           renderFirmware(device)
         })
       })
+      const wifiCredentials = () => ({
+        ssid: field('pairingSsid').value,
+        password: field('pairingPassword').value,
+      })
+      const validateWifiInput = () => {
+        const { ssid, password } = wifiCredentials()
+        const bytes = value => new TextEncoder().encode(value).length
+        const control = /[\p{Cc}\p{Cs}]/u
+        if (!ssid || bytes(ssid) > 32 || control.test(ssid)) {
+          field('pairingStatus').textContent = 'Enter a network name containing 1–32 UTF-8 bytes.'
+          field('pairingSsid').focus()
+          return false
+        }
+        if (control.test(password) || (password && !/^[0-9a-f]{64}$/i.test(password) && (bytes(password) < 8 || bytes(password) > 63))) {
+          field('pairingStatus').textContent = 'Enter an 8–63 byte Wi-Fi password, 64 hexadecimal digits, or leave it empty for an open network.'
+          field('pairingPassword').focus()
+          return false
+        }
+        return true
+      }
+      const pairingFeedback = (result) => {
+        const verified = result.status === 'verified' && result.online === true
+        pairingAttempt.submitted = true
+        pairingAttempt.retry = pairingMode() === 'ap' && ['notSent', 'rejected'].includes(result.provisioning) && result.registration === 'verified'
+        field('pairingStatus').textContent = result.message || (verified ? 'Device paired and online.' : 'Pairing has been requested. Check the device connection.')
+        field('pairingStatus').classList.toggle('text-danger', result.provisioning === 'rejected')
+      }
+      field('detectPairingDevice').addEventListener('click', () => {
+        if (pairingAttempt) {
+          clearPairingAttempt()
+          updateCloudControls()
+          field('pairingSsid').focus()
+          return
+        }
+        const mode = pairingMode()
+        if (mode === 'quick' && (!field('pairingSsid').value || !field('pairingBssid').value || !field('pairingInterface').value)) {
+          field('pairingStatus').textContent = 'Enter the 2.4 GHz Wi-Fi network, router BSSID and Homebridge interface.'
+          return
+        }
+        if (mode === 'quick' && !validateWifiInput()) return
+        const request = mode === 'quick'
+          ? { ...wifiCredentials(), bssid: field('pairingBssid').value.trim(), localAddress: field('pairingInterface').value }
+          : {}
+        cloudAction('pairingStatus', mode === 'quick' ? 'Broadcasting setup information. Waiting for the device…' : 'Reading the device’s pairing identity…', async (status) => {
+          try {
+            const result = await managementRequest(mode === 'quick' ? '/detectQuickWifi' : '/detectCompatibleWifi', request)
+            pairingAttempt = { ...result, mode }
+            status.textContent = 'Detected device ' + result.deviceId + (result.address ? ' at ' + result.address : '') + '. Confirm its identity, name and destination before pairing.'
+            field('registrationName').focus()
+          } finally {
+            if (mode === 'quick') field('pairingPassword').value = ''
+          }
+        })
+      })
+      field('checkPairingStatus').addEventListener('click', () => {
+        if (!pairingAttempt) return
+        cloudAction('pairingStatus', 'Checking device connection…', async (status) => {
+          const id = pairingAttempt.deviceId
+          if (pairingAttempt.mode === 'ap') {
+            const result = await managementRequest('/getCompatibleWifiStatus', { pairingToken: pairingAttempt.pairingToken, deviceId: id })
+            pairingFeedback(result)
+          }
+          await refreshCloudInventory(id)
+          if (pairingAttempt.mode === 'quick') {
+            const device = cloudInventory.devices.find(row => row.id === id)
+            status.textContent = device?.owned && device.online
+              ? 'Device ' + id + ' is online in this eWeLink account.' : 'Device ' + id + ' has not reported online. Keep it powered and check again.'
+          }
+        })
+      })
+      field('downloadPairingHelper').addEventListener('click', async () => {
+        try {
+          const result = await homebridge.request('/getWifiPairingHelper')
+          const url = URL.createObjectURL(new Blob([result.script], { type: 'text/javascript' }))
+          const link = document.createElement('a')
+          link.href = url
+          link.download = result.filename
+          link.click()
+          setTimeout(() => URL.revokeObjectURL(url), 1000)
+        } catch {
+          field('registrationStatus').textContent = 'Could not download the pairing helper.'
+        }
+      })
+      field('pairingGateway').addEventListener('change', () => {
+        clearGatewayAttempt()
+        renderGatewayMethods()
+        updateCloudControls()
+      })
+      field('prepareGatewayPairing').addEventListener('click', () => {
+        const gateway = selectedGateway()
+        if (!gateway?.supported) return
+        cloudAction('gatewayPairingStatus', 'Preparing gateway pairing…', async (status) => {
+          const result = await managementRequest('/startZigbeePairing', {
+            gatewayId: gateway.id,
+            method: field('pairingGatewayMethod').value,
+          })
+          gatewayAttempt = result
+          if (result.portalUrl) field('openGatewayPairing').href = result.portalUrl
+          status.textContent = result.instructions?.join(' ') || 'Open the gateway’s local pairing page.'
+        })
+      })
+      field('authorizeGatewayPairing').addEventListener('click', () => {
+        if (!gatewayAttempt) return
+        cloudAction('gatewayPairingStatus', 'Waiting for gateway authorization…', async (status) => {
+          const result = await managementRequest('/authorizeZigbeePairing', { sessionId: gatewayAttempt.sessionId })
+          gatewayAttempt = { ...gatewayAttempt, ...result }
+          status.textContent = result.instructions?.join(' ') || 'Confirm authorization on the NSPanel Pro.'
+        })
+      })
+      field('checkGatewayPairing').addEventListener('click', () => {
+        if (!gatewayAttempt) return
+        cloudAction('gatewayPairingStatus', 'Looking for the newly paired devices…', async (status) => {
+          const result = await managementRequest('/getZigbeePairingStatus', { sessionId: gatewayAttempt.sessionId })
+          if (result.status === 'found') {
+            status.textContent = 'New account devices found: ' + result.devices.map(device => (device.name || device.id) + ' (' + device.id + ')').join(', ')
+            await refreshCloudInventory(result.devices[0]?.id)
+          } else {
+            status.textContent = result.status === 'expired' ? 'Pairing session expired. Start a new session if necessary.' : 'No new child device reported by this gateway yet. Keep the child close to the gateway.'
+          }
+          if (result.status === 'expired') {
+            await managementRequest('/cancelZigbeePairing', { sessionId: gatewayAttempt.sessionId }).catch(() => undefined)
+            gatewayAttempt = null
+          }
+        })
+      })
+      field('cancelGatewayPairing').addEventListener('click', () => {
+        if (!gatewayAttempt) return
+        cloudAction('gatewayPairingStatus', 'Finishing the pairing session…', async (status) => {
+          const result = await managementRequest('/cancelZigbeePairing', { sessionId: gatewayAttempt.sessionId })
+          clearGatewayAttempt()
+          status.textContent = result.message || 'Tracking stopped. Close the pairing window on the gateway if it is still open.'
+        })
+      })
       field('registerDeviceForm').addEventListener('submit', event => {
         event.preventDefault()
         if (cloudBusy) return
-        const kind = field('registrationKind').value
+        const kind = pairingMode()
+        if (kind === 'zigbee') return
         const name = field('registrationName').value.trim()
         const familyId = field('registrationFamily').value
         const roomId = field('registrationRoom').value
-        if (!name || new TextEncoder().encode(name).length > 160) {
+        if (!name || new TextEncoder().encode(name).length > 160 || /[\p{Cc}\p{Cs}]/u.test(name)) {
           field('registrationStatus').textContent = 'Enter a name containing 1–160 UTF-8 bytes.'
           field('registrationName').focus()
           return
         }
-        const request = { kind, name, familyId, ...(roomId ? { roomId } : {}) }
+        const target = { name, familyId, ...(roomId ? { roomId } : {}) }
+        if (kind === 'quick' || kind === 'ap') {
+          if (!pairingAttempt || pairingAttempt.mode !== kind || (pairingAttempt.submitted && !pairingAttempt.retry)) return
+          if (kind === 'ap' && !validateWifiInput()) return
+          const id = pairingAttempt.deviceId
+          const request = kind === 'quick'
+            ? { ...target, token: pairingAttempt.token, deviceId: id }
+            : { ...target, ...wifiCredentials(), pairingToken: pairingAttempt.pairingToken, deviceId: id }
+          pairingAttempt.submitted = true
+          pairingAttempt.retry = false
+          cloudAction('pairingStatus', 'Registering the detected device and configuring its cloud connection…', async () => {
+            try {
+              const result = await managementRequest(kind === 'quick' ? '/pairQuickWifi' : '/pairCompatibleWifi', request)
+              pairingFeedback(result)
+              await refreshCloudInventory(id)
+            } catch (error) {
+              field('pairingStatus').textContent = error.message + ' Check the connection before retrying.'
+              field('pairingStatus').classList.add('text-danger')
+            } finally {
+              field('pairingPassword').value = ''
+            }
+          })
+          return
+        }
+        const request = { kind, ...target }
         if (kind === 'wifi') {
           request.deviceId = field('registrationId').value.trim()
           request.chipId = field('registrationChip').value.trim()
           request.digest = field('registrationDigest').value.trim()
+        } else if (kind === 'helper') {
+          try {
+            const inspected = JSON.parse(field('pairingTransfer').value)
+            Object.assign(request, { deviceId: inspected.deviceId, chipId: inspected.chipId, digest: inspected.digest })
+          } catch {
+            field('registrationStatus').textContent = 'Paste the complete registration JSON from the pairing helper.'
+            return
+          }
         } else {
           request.qrCode = field('registrationQr').value.trim()
         }
         cloudAction('registrationStatus', 'Registering device…', async (status) => {
-          const result = await managementRequest('/addDevice', request)
-          field('registerDeviceForm').reset()
-          renderRegistrationRooms()
-          status.textContent = result.message || 'Device registration verified in eWeLink.'
+          const result = await managementRequest(kind === 'helper' ? '/registerWifiFromHelper' : '/addDevice', request)
+          if (kind === 'helper') {
+            status.textContent = 'Device ' + request.deviceId + ' is registered. Reconnect the computer to its hotspot and run the helper in provision mode using region ' + result.region + '. Return here and refresh to verify the device is online.'
+            field('pairingTransfer').value = ''
+          } else {
+            field('registrationDigest').value = ''
+            field('registrationQr').value = ''
+            status.textContent = result.message || 'Device registration verified in eWeLink.'
+          }
           try {
             await refreshCloudInventory(result.devices?.[0]?.deviceId)
           } catch {

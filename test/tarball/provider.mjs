@@ -1,3 +1,9 @@
+import { Buffer } from 'node:buffer'
+import { createHash } from 'node:crypto'
+import dgram from 'node:dgram'
+import { existsSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
+import { networkInterfaces } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
@@ -69,8 +75,134 @@ const firmware = {
     },
   ],
 }
+const pairingDevices = {
+  1000000007: {
+    chipId: 'chipAP123',
+    apiKey: 'fixture-factory-key-ap',
+    ssid: 'FixtureAP',
+    password: 'fixture-ap-password',
+  },
+  1000000008: {
+    chipId: 'chipQuick123',
+    apiKey: 'fixture-factory-key-quick',
+    ssid: 'FixtureQuick',
+    password: 'fixture-quick-password',
+  },
+}
+
+function numericAddress(address) {
+  return address.split('.').map(Number).reduce((sum, byte) => (sum * 256) + byte, 0) >>> 0
+}
+
+function addressFromNumber(value) {
+  return [24, 16, 8, 0].map(shift => (value >>> shift) & 255).join('.')
+}
+
+// Keep this fixture off the user's Wi-Fi. Intercept only ESPTouch packets and
+// the two selected devices' local pairing HTTP endpoints. Everything after
+// those responses uses the installed plugin, real UI IPC and cloud fixture.
+if (existsSync(join(plugin, 'lib/homebridge-ui/esptouch.js'))) {
+  let quickAddress
+  let listener
+  let acknowledged = false
+  const realFetch = globalThis.fetch
+  globalThis.fetch = async (request, options) => {
+    const href = typeof request === 'string' || request instanceof URL
+      ? request
+      : request.url
+    const url = new URL(href)
+    const deviceId = url.hostname === '10.10.7.1'
+      ? '1000000007'
+      : url.hostname === quickAddress
+        ? '1000000008'
+        : undefined
+    if (!deviceId || url.protocol !== 'http:' || !['/device', '/ap'].includes(url.pathname)) {
+      return realFetch(request, options)
+    }
+    const device = pairingDevices[deviceId]
+    if (url.pathname === '/device' && options?.method === 'GET') {
+      return Response.json({ deviceid: deviceId, chipid: device.chipId, apikey: device.apiKey })
+    }
+    if (url.pathname !== '/ap' || options?.method !== 'POST') {
+      throw new Error('Unexpected pairing HTTP request')
+    }
+    const body = JSON.parse(options.body)
+    const keys = deviceId === '1000000007'
+      ? [
+          'password',
+          'port',
+          'serverName',
+          'ssid',
+          'version',
+        ]
+      : ['port', 'serverName', 'version']
+    if (body.serverName !== 'eu-dispd.coolkit.cc' || body.port !== 443 || body.version !== 4
+      || JSON.stringify(Object.keys(body).sort()) !== JSON.stringify(keys)) {
+      throw new Error('Unexpected pairing dispatch payload')
+    }
+    if (deviceId === '1000000007' && (body.ssid !== device.ssid || body.password !== device.password)) {
+      throw new Error('Unexpected Wi-Fi configuration')
+    }
+    const registered = thingList.find(row => row.itemData.deviceid === deviceId)
+    if (!registered) {
+      throw new Error('Device must be registered before dispatch')
+    }
+    registered.itemData.online = true
+    return Response.json({ error: 0 })
+  }
+
+  const createSocket = dgram.createSocket.bind(dgram)
+  dgram.createSocket = (...args) => {
+    const socket = createSocket(...args)
+    const realBind = socket.bind.bind(socket)
+    const realSend = socket.send.bind(socket)
+    socket.bind = (...bindArgs) => {
+      if (bindArgs[0] === 18266 && bindArgs[1] === '0.0.0.0') {
+        listener = socket
+        socket.once('close', () => {
+          listener = undefined
+        })
+        return realBind(0, '127.0.0.1', bindArgs[2])
+      }
+      return realBind(...bindArgs)
+    }
+    socket.send = (message, ...sendArgs) => {
+      const [port, target, callback] = sendArgs
+      if (port !== 7001 || typeof target !== 'string' || !/^234\.\d+\.\d+\.\d+$/.test(target)) {
+        return realSend(message, ...sendArgs)
+      }
+      // The guide frames precede the first data frame. A fixture ESPTouch
+      // peer authenticates only once actual data transmission has begun.
+      if (!acknowledged && listener && message.length < 512) {
+        const local = Object.values(networkInterfaces()).flat().find(entry => entry.address === socket.address().address)
+        const network = (numericAddress(local.address) & numericAddress(local.netmask)) >>> 0
+        const peer = addressFromNumber(network + (numericAddress(local.address) === network + 1
+          ? 2
+          : 1))
+        quickAddress = peer
+        acknowledged = true
+        const totalLength = 9 + pairingDevices['1000000008'].ssid.length + pairingDevices['1000000008'].password.length
+        const response = Buffer.from([
+          totalLength,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          ...peer.split('.').map(Number),
+        ])
+        setImmediate(() => listener?.emit('message', response, { address: peer }))
+      }
+      callback(null)
+    }
+    return socket
+  }
+  syncBuiltinESMExports()
+}
+
 Http.prototype.login = async function () {
-  this.httpHost = 'fixture.invalid'
+  this.httpHost = 'eu-apia.coolkit.cc'
   this.aToken = 'synthetic'
   this.axiosClient.defaults.adapter = async (config) => {
     const url = new URL(config.url)
@@ -110,10 +242,15 @@ Http.prototype.login = async function () {
       }
     } else if (url.pathname === '/v2/device/add' && config.method === 'post') {
       const requested = JSON.parse(config.data)
-      if (requested.deviceid !== '1000000006' || requested.familyid !== 'family1' || requested.chipid !== 'fixture-chip' || requested.digest !== 'b'.repeat(64)) {
+      const pairing = pairingDevices[requested.deviceid]
+      const expectedChip = pairing?.chipId || 'fixture-chip'
+      const expectedDigest = pairing
+        ? createHash('sha256').update(requested.deviceid + pairing.apiKey).digest('hex')
+        : 'b'.repeat(64)
+      if ((!pairing && requested.deviceid !== '1000000006') || requested.familyid !== 'family1' || requested.chipid !== expectedChip || requested.digest !== expectedDigest) {
         throw new Error('Unexpected device registration request')
       }
-      const added = thing(requested.deviceid, requested.name, 1, true, { switch: 'off', fwVersion: '1.0.0' })
+      const added = thing(requested.deviceid, requested.name, 1, !pairing, { switch: 'off', fwVersion: '1.0.0' })
       added.itemData.family.roomid = requested.roomid
       thingList.push(added)
       data = {
