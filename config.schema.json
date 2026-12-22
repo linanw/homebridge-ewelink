@@ -5,110 +5,110 @@
   "strictValidation": true,
   "customUi": true,
   "customUiPath": "./lib/homebridge-ui",
-  "headerDisplay": "<p align=\"center\"><img width=\"250px\" src=\"https://raw.githubusercontent.com/homebridge-plugins/homebridge-ewelink/latest/branding/Homebridge_x_eWeLink.png\"></p><p align=\"center\">For help and support please visit our <a href=\"https://github.com/homebridge-plugins/homebridge-ewelink/wiki\">GitHub Wiki</a>. We hope you find this plugin useful!</p>",
+  "headerDisplay": "<p>填写易微联账号、连接方式及高级设置。<a href=\"https://github.com/linanw/homebridge-ewelink#readme\">查看配对与配置说明</a>。</p>",
   "schema": {
     "type": "object",
     "required": ["username", "password"],
     "properties": {
       "name": {
         "type": "string",
-        "title": "Plugin Name",
+        "title": "插件名称",
         "default": "eWeLink"
       },
       "username": {
         "type": "string",
-        "title": "Username",
-        "placeholder": "Email or full phone (e.g. +8613185260282)",
-        "description": "Your eWeLink username, please use your main eWeLink credentials (not a secondary/shared account)."
+        "title": "易微联账号",
+        "placeholder": "邮箱或完整手机号（例如 +8613185260282）",
+        "description": "使用易微联主账号登录，账号可以是邮箱或带国际区号的手机号。"
       },
       "password": {
         "type": "string",
-        "title": "Password",
-        "description": "Your eWeLink password, can also be a base64 encoded version of your password."
+        "title": "易微联密码",
+        "description": "填写易微联密码。也支持 Base64 编码的密码。"
       },
       "mode": {
         "type": "string",
-        "title": "Connection Mode",
-        "description": "This setting defines how the plugin communicates with your devices. For further guidance, please refer to <a href=\"https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Connection-Methods\" target=\"_blank\">this wiki article</a>.",
+        "title": "设备连接方式",
+        "description": "选择与设备的连接方式。通常使用推荐的混合模式。<a href=\"https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Connection-Methods\" target=\"_blank\">查看连接方式说明</a>。",
         "default": "auto",
         "oneOf": [
           {
-            "title": "Hybrid (Recommended)",
+            "title": "局域网优先，失败时使用云端（推荐）",
             "enum": ["auto"]
           },
           {
-            "title": "Cloud Only",
+            "title": "仅云端",
             "enum": ["wan"]
           },
           {
-            "title": "LAN Only (will remove unsupported devices)",
+            "title": "仅局域网（不支持局域网的设备将移除）",
             "enum": ["lan"]
           }
         ]
       },
       "language": {
         "type": "string",
-        "title": "Logging Language",
-        "description": "Language to use for logging.",
+        "title": "日志语言",
+        "description": "选择插件日志使用的语言。",
         "default": "en",
         "oneOf": [
           {
-            "title": "English",
+            "title": "English（英语）",
             "enum": ["en"]
           },
           {
-            "title": "French",
+            "title": "Français（法语）",
             "enum": ["fr"]
           },
           {
-            "title": "Thai",
+            "title": "ไทย（泰语）",
             "enum": ["th"]
           }
         ]
       },
       "disableDeviceLogging": {
         "type": "boolean",
-        "title": "Disable Device Logging",
-        "description": "Global logging setting for accessory status changes. If true then accessory status changes will not be logged. This can also be set per accessory later in the config."
+        "title": "关闭设备状态日志",
+        "description": "开启后，不记录设备状态变化。也可以在下方为单个设备设置日志级别。"
       },
       "disableNoResponse": {
         "type": "boolean",
-        "title": "Disable 'No Response'",
-        "description": "If true, devices marked as cloud-offline will not be shown as 'No Response' in HomeKit.",
+        "title": "不显示“无响应”",
+        "description": "开启后，云端离线的设备不会在 Apple 家庭中显示“无响应”。",
         "condition": {
           "functionBody": "return (model.mode !== 'lan');"
         }
       },
       "ignoredHomes": {
-        "title": "Ignored Homes",
+        "title": "忽略的家庭",
         "type": "string",
-        "description": "A list of comma-separated eWeLink home ids to ignore.",
+        "description": "输入需要忽略的易微联家庭 ID，多个 ID 用英文逗号分隔。",
         "placeholder": ""
       },
       "countryCode": {
-        "title": "Country Code",
+        "title": "国家或地区电话区号",
         "type": "string",
-        "description": "Override the default country code, may help with login issues for users in other regions.",
+        "description": "登录遇到区域问题时，可以手动指定电话区号。",
         "placeholder": "+44"
       },
       "appId": {
-        "title": "App ID",
+        "title": "App ID（应用标识）",
         "type": "string",
-        "description": "Available if you want to override the eWeLink App ID."
+        "description": "需要自定义易微联 App ID 时填写。"
       },
       "appSecret": {
-        "title": "App Secret",
+        "title": "App Secret（应用密钥）",
         "type": "string",
-        "description": "Available if you want to override the eWeLink App Secret."
+        "description": "需要自定义易微联 App Secret 时填写。"
       },
       "httpHost": {
-        "title": "HTTP Host",
+        "title": "云端 API 服务器",
         "type": "string",
-        "description": "Available if you want to override the API host.",
+        "description": "需要手动指定易微联云端 API 服务器时填写。通常选择自动。",
         "placeholder": "eu-apia.coolkit.cc",
         "oneOf": [
           {
-            "title": "Auto (Recommended)",
+            "title": "自动选择（推荐）",
             "enum": ["auto"]
           },
           {
@@ -131,37 +131,37 @@
       },
       "apiPort": {
         "type": "integer",
-        "title": "Internal API Port",
-        "description": "Port to use for the internal HTTP API. Set to 0 to disable. Set to 1 to choose a randomly available port.",
+        "title": "内部 HTTP API 端口",
+        "description": "内部 HTTP API 的监听端口。0 为禁用，1 为自动分配可用端口。",
         "minimum": 0
       },
       "singleDevices": {
-        "title": "Single Channel Devices",
-        "description": "Optional settings for single-channel switch, outlet and light switch devices.",
+        "title": "单路开关和插座",
+        "description": "适用于单路开关、插座和墙壁开关的独立设置。",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "label": {
-              "title": "Label",
+              "title": "备注名称",
               "type": "string",
-              "description": "This setting has no effect except to help identify this device."
+              "description": "用于识别这条设置，不会更改易微联设备的实际名称。"
             },
             "deviceId": {
               "type": "string",
-              "title": "Device ID",
-              "description": "Enter the 10 digit eWeLink Device ID to begin.",
+              "title": "易微联设备 ID",
+              "description": "填写 10 位易微联设备 ID 后，即可查看对应设置。",
               "minLength": 10,
               "maxLength": 10
             },
             "overrideLogging": {
               "type": "string",
-              "title": "Device Logging Override",
-              "description": "Override the plugin-wide logging setting for this device only.",
+              "title": "此设备的日志级别",
+              "description": "只为此设备覆盖插件的全局日志设置。",
               "oneOf": [
-                { "title": "Standard", "enum": ["standard"] },
-                { "title": "Debug", "enum": ["debug"] },
-                { "title": "Disable", "enum": ["disable"] }
+                { "title": "标准", "enum": ["standard"] },
+                { "title": "调试", "enum": ["debug"] },
+                { "title": "关闭", "enum": ["disable"] }
               ],
               "condition": {
                 "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].deviceId && model.singleDevices[arrayIndices].deviceId.length === 10);"
@@ -169,16 +169,16 @@
             },
             "ignoreDevice": {
               "type": "boolean",
-              "title": "Hide From HomeKit",
-              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "title": "在 HomeKit 中隐藏此设备",
+              "description": "开启后，从 HomeKit 移除此配件并忽略它。",
               "condition": {
                 "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].deviceId && model.singleDevices[arrayIndices].deviceId.length === 10);"
               }
             },
             "deviceModel": {
               "type": "string",
-              "title": "Device Model",
-              "description": "This setting has no effect except showing the relevant options for this model below.",
+              "title": "设备型号",
+              "description": "选择型号后显示该型号的相关设置。此选项不会改变设备自身的型号。",
               "oneOf": [
                 {
                   "title": "Sonoff BASIC/MINI/RF/SV/RE5V1C",
@@ -217,7 +217,7 @@
                   "enum": ["king"]
                 },
                 {
-                  "title": "Zigbee Single Channel (BASICZBR3/ZBMINI/S31ZB)",
+                  "title": "Zigbee 单路（BASICZBR3/ZBMINI/S31ZB）",
                   "enum": ["zb"]
                 }
               ],
@@ -227,71 +227,71 @@
             },
             "showAs": {
               "type": "string",
-              "title": "Show As (Simulation)",
-              "description": "Expose this device as a different HomeKit accessory type.",
+              "title": "在 HomeKit 中显示为",
+              "description": "选择此设备在 HomeKit 中呈现的配件类型。",
               "oneOf": [
                 {
-                  "title": "1 Switch (Default)",
+                  "title": "1 个开关（默认）",
                   "enum": ["default"]
                 },
                 {
-                  "title": "1 Outlet",
+                  "title": "1 个插座",
                   "enum": ["outlet"]
                 },
                 {
-                  "title": "1 Air Purifier",
+                  "title": "1 台空气净化器",
                   "enum": ["purifier"]
                 },
                 {
-                  "title": "1 Heater",
+                  "title": "1 台加热器",
                   "enum": ["heater"]
                 },
                 {
-                  "title": "1 Cooler",
+                  "title": "1 台制冷设备",
                   "enum": ["cooler"]
                 },
                 {
-                  "title": "1 Doorbell",
+                  "title": "1 个门铃",
                   "enum": ["doorbell"]
                 },
                 {
-                  "title": "1 Garage Door",
+                  "title": "1 扇车库门",
                   "enum": ["garage"]
                 },
                 {
-                  "title": "1 Gate (As Garage Door)",
+                  "title": "1 扇大门（显示为车库门）",
                   "enum": ["gate"]
                 },
                 {
-                  "title": "1 Irrigation Valve",
+                  "title": "1 个灌溉阀",
                   "enum": ["valve"]
                 },
                 {
-                  "title": "1 Lock",
+                  "title": "1 把门锁",
                   "enum": ["lock"]
                 },
                 {
-                  "title": "1 Programmable Button",
+                  "title": "1 个可编程按钮",
                   "enum": ["p_button"]
                 },
                 {
-                  "title": "1 Sensor",
+                  "title": "1 个传感器",
                   "enum": ["sensor"]
                 },
                 {
-                  "title": "1 Tap/Faucet",
+                  "title": "1 个水龙头",
                   "enum": ["tap"]
                 },
                 {
-                  "title": "1 Audio Receiver (External Accessory)",
+                  "title": "1 台音频接收器（独立配件）",
                   "enum": ["audio"]
                 },
                 {
-                  "title": "1 Set Top Box (External Accessory)",
+                  "title": "1 台机顶盒（独立配件）",
                   "enum": ["box"]
                 },
                 {
-                  "title": "1 Streaming Stick (External Accessory)",
+                  "title": "1 个流媒体棒（独立配件）",
                   "enum": ["stick"]
                 }
               ],
@@ -301,23 +301,23 @@
             },
             "showAsMotor": {
               "type": "string",
-              "title": "KingArt KING-Q1/Q4 Accessory Type",
-              "description": "Select the accessory type to show in HomeKit.",
+              "title": "KingArt KING-Q1/Q4 配件类型",
+              "description": "选择在 HomeKit 中显示的配件类型。",
               "oneOf": [
                 {
-                  "title": "Window Blind/Covering (Default)",
+                  "title": "窗帘／百叶窗（默认）",
                   "enum": ["blind"]
                 },
                 {
-                  "title": "Door",
+                  "title": "门",
                   "enum": ["door"]
                 },
                 {
-                  "title": "Garage Door",
+                  "title": "车库门",
                   "enum": ["garage"]
                 },
                 {
-                  "title": "Window",
+                  "title": "窗",
                   "enum": ["window"]
                 }
               ],
@@ -327,15 +327,15 @@
             },
             "showAsEachen": {
               "type": "string",
-              "title": "Garage Device Accessory Type",
-              "description": "Select the accessory type to show in HomeKit.",
+              "title": "车库设备的配件类型",
+              "description": "选择在 HomeKit 中显示的配件类型。",
               "oneOf": [
                 {
-                  "title": "Garage Door (Default)",
+                  "title": "车库门（默认）",
                   "enum": ["garage"]
                 },
                 {
-                  "title": "Lock",
+                  "title": "门锁",
                   "enum": ["lock"]
                 }
               ],
@@ -345,8 +345,8 @@
             },
             "inUsePowerThreshold": {
               "type": "integer",
-              "title": "Outlet 'In Use' Threshold",
-              "description": "HomeKit will set the 'In Use' status of outlet devices to true when the wattage is above this number. Must be 0 or more.",
+              "title": "插座“使用中”功率阈值（W）",
+              "description": "实际功率（W）超过此数值时，HomeKit 的插座状态显示为“使用中”。须大于或等于 0。",
               "placeholder": 0,
               "minimum": 0,
               "condition": {
@@ -355,59 +355,59 @@
             },
             "disableTimer": {
               "type": "boolean",
-              "title": "Disable Valve Timer",
-              "description": "If true, the timer for the valve will be removed.",
+              "title": "关闭阀门定时器",
+              "description": "开启后，移除阀门定时器。",
               "condition": {
                 "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && ['valve'].includes(model.singleDevices[arrayIndices].showAs) && !model.singleDevices[arrayIndices].ignoreDevice);"
               }
             },
             "temperatureSource": {
               "type": "string",
-              "title": "Temperature Sensor ID",
-              "description": "Enter a eWeLink, Govee or Meross device ID which provides a current temperature reading.",
+              "title": "温度传感器 ID",
+              "description": "输入可提供实时温度的易微联、Govee 或 Meross 设备 ID。",
               "condition": {
                 "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && ['heater', 'cooler'].includes(model.singleDevices[arrayIndices].showAs) && !model.singleDevices[arrayIndices].ignoreDevice);"
               }
             },
             "isInched": {
               "type": "boolean",
-              "title": "Status By Inching",
-              "description": "If true, the plugin will show the on/off status based on inching mode.",
+              "title": "根据点动模式判断状态",
+              "description": "开启后，根据点动模式显示设备的开关状态。",
               "condition": {
                 "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && [undefined, 'default', 'outlet'].includes(model.singleDevices[arrayIndices].showAs) && !['king', 'gddc5'].includes(model.singleDevices[arrayIndices].deviceModel) && !model.singleDevices[arrayIndices].ignoreDevice);"
               }
             },
             "sensorType": {
               "type": "string",
-              "title": "Sensor Type",
-              "description": "The type of sensor to use.",
+              "title": "传感器类型",
+              "description": "选择要显示的传感器类型。",
               "oneOf": [
                 {
-                  "title": "Motion (Default)",
+                  "title": "人体移动（默认）",
                   "enum": ["motion"]
                 },
                 {
-                  "title": "Smoke/Fire",
+                  "title": "烟雾／火灾",
                   "enum": ["smoke"]
                 },
                 {
-                  "title": "Water/Leak",
+                  "title": "水浸／漏水",
                   "enum": ["water"]
                 },
                 {
-                  "title": "Carbon Monoxide",
+                  "title": "一氧化碳",
                   "enum": ["co"]
                 },
                 {
-                  "title": "Carbon Dioxide",
+                  "title": "二氧化碳",
                   "enum": ["co2"]
                 },
                 {
-                  "title": "Occupancy",
+                  "title": "人体占用",
                   "enum": ["occupancy"]
                 },
                 {
-                  "title": "Contact",
+                  "title": "接触（门窗）",
                   "enum": ["contact"]
                 }
               ],
@@ -417,8 +417,8 @@
             },
             "operationTime": {
               "type": "integer",
-              "title": "Operation Time (Deciseconds)",
-              "description": "Garage doors: the time to open/close the device. Locks: the time to show as unlocked. This setting is in deciseconds - count the time in seconds and multiply by 10, for example 75 for 7.5 seconds. Must be 20 or more.",
+              "title": "运行时间（0.1 秒）",
+              "description": "车库门的打开／关闭耗时，或门锁保持解锁状态的时间。单位为 0.1 秒，例如 7.5 秒填 75。须大于或等于 20。",
               "placeholder": 100,
               "minimum": 20,
               "maximum": 2073600,
@@ -428,8 +428,8 @@
             },
             "operationTimeDown": {
               "type": "integer",
-              "title": "Operation Time Down (Deciseconds)",
-              "description": "If your garage door has a different operation time for up and down, use this setting to specify the operation time DOWN (in deciseconds) and the other setting to specify the operation time UP. Otherwise leave blank. Must be 20 or more.",
+              "title": "向下运行时间（0.1 秒）",
+              "description": "车库门上行和下行耗时不同时，在此填写下行耗时，在上一个运行时间字段填写上行耗时。单位为 0.1 秒，须大于或等于 20。耗时相同可留空。",
               "placeholder": 100,
               "minimum": 20,
               "maximum": 2073600,
@@ -439,16 +439,16 @@
             },
             "invertGarageState": {
               "type": "boolean",
-              "title": "Invert Garage State",
-              "description": "Swap the reported open and closed states for this garage door. Useful if HomeKit shows the door as open when it is physically closed (and vice versa). This applies to garage doors without a defined contact sensor.",
+              "title": "反转车库门开关状态",
+              "description": "没有配置门磁时，如果 HomeKit 的开关状态与车库门实际状态相反，开启此项以反转状态。",
               "condition": {
                 "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && ['garage'].includes(model.singleDevices[arrayIndices].showAs) && !model.singleDevices[arrayIndices].sensorId && !model.singleDevices[arrayIndices].ignoreDevice);"
               }
             },
             "sensorId": {
               "type": "string",
-              "title": "Sensor",
-              "description": "A DW2 or Zigbee contact sensor can be used for a single garage door or lock to determine the current state. Enter the 10 digit eWeLink Device ID (normally in the format 1000ab23cd). Otherwise leave blank.",
+              "title": "门磁传感器 ID",
+              "description": "可使用 DW2 或 Zigbee 门磁判断单扇车库门或门锁的实时状态。填写 10 位易微联设备 ID（如 1000ab23cd），不使用时留空。",
               "minLength": 10,
               "maxLength": 10,
               "condition": {
@@ -457,24 +457,24 @@
             },
             "hideSensor": {
               "type": "boolean",
-              "title": "Hide Sensor",
-              "description": "Hide this contact sensor accessory from HomeKit.",
+              "title": "隐藏门磁传感器",
+              "description": "从 HomeKit 隐藏此门磁配件。",
               "condition": {
                 "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && model.singleDevices[arrayIndices].sensorId && model.singleDevices[arrayIndices].sensorId.length === 10 && !model.singleDevices[arrayIndices].ignoreDevice);"
               }
             },
             "obstructId": {
               "type": "string",
-              "title": "Obstruction Switch",
-              "description": "An optional switch that will trigger the Obstruction Detected feature depending on its value. Otherwise leave blank.",
+              "title": "阻挡检测开关",
+              "description": "可指定一个开关，根据其状态触发车库门的阻挡检测功能。不使用时留空。",
               "condition": {
                 "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && ((model.singleDevices[arrayIndices].deviceModel === 'gddc5' && model.singleDevices[arrayIndices].showAsEachen !== 'lock') || ['garage'].includes(model.singleDevices[arrayIndices].showAs)) && !model.singleDevices[arrayIndices].ignoreDevice);"
               }
             },
             "ipAddress": {
               "type": "string",
-              "title": "IP Address",
-              "description": "You can manually set the IP address for this device if it cannot be discovered by the plugin.",
+              "title": "手动指定 IP 地址",
+              "description": "插件无法自动发现设备时，可以手动填写设备 IP 地址。",
               "condition": {
                 "functionBody": "return (model.singleDevices && model.singleDevices[arrayIndices] && ['single', 't', 'pow', 'iw', 's', 'micro', 'slampher', 'gddc5'].includes(model.singleDevices[arrayIndices].deviceModel) && !model.singleDevices[arrayIndices].ignoreDevice);"
               }
@@ -483,32 +483,32 @@
         }
       },
       "multiDevices": {
-        "title": "Multi Channel Devices",
-        "description": "Optional settings for multi-channel switch, outlet and light switch devices.",
+        "title": "多路开关和插座",
+        "description": "适用于多路开关、插座和墙壁开关的独立设置。",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "label": {
-              "title": "Label",
+              "title": "备注名称",
               "type": "string",
-              "description": "This setting has no effect except to help identify this device."
+              "description": "用于识别这条设置，不会更改易微联设备的实际名称。"
             },
             "deviceId": {
               "type": "string",
-              "title": "Device ID",
-              "description": "Enter the 10 digit eWeLink Device ID to begin.",
+              "title": "易微联设备 ID",
+              "description": "填写 10 位易微联设备 ID 后，即可查看对应设置。",
               "minLength": 10,
               "maxLength": 10
             },
             "overrideLogging": {
               "type": "string",
-              "title": "Device Logging Override",
-              "description": "Override the plugin-wide logging setting for this device only.",
+              "title": "此设备的日志级别",
+              "description": "只为此设备覆盖插件的全局日志设置。",
               "oneOf": [
-                { "title": "Standard", "enum": ["standard"] },
-                { "title": "Debug", "enum": ["debug"] },
-                { "title": "Disable", "enum": ["disable"] }
+                { "title": "标准", "enum": ["standard"] },
+                { "title": "调试", "enum": ["debug"] },
+                { "title": "关闭", "enum": ["disable"] }
               ],
               "condition": {
                 "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].deviceId && model.multiDevices[arrayIndices].deviceId.length === 10);"
@@ -516,27 +516,27 @@
             },
             "ignoreDevice": {
               "type": "boolean",
-              "title": "Hide From HomeKit",
-              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "title": "在 HomeKit 中隐藏此设备",
+              "description": "开启后，从 HomeKit 移除此配件并忽略它。",
               "condition": {
                 "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].deviceId && model.multiDevices[arrayIndices].deviceId.length === 10);"
               }
             },
             "deviceModel": {
               "type": "string",
-              "title": "Device Model",
-              "description": "This setting has no effect except showing the relevant options for this model below.",
+              "title": "设备型号",
+              "description": "选择型号后显示该型号的相关设置。此选项不会改变设备自身的型号。",
               "oneOf": [
                 {
                   "title": "Sonoff DUAL/R2",
                   "enum": ["dual_dualr2"]
                 },
                 {
-                  "title": "Sonoff DUALR3 (Switch Mode)",
+                  "title": "Sonoff DUALR3（开关模式）",
                   "enum": ["dualr3_switch"]
                 },
                 {
-                  "title": "Sonoff DUALR3 (Motor Mode)",
+                  "title": "Sonoff DUALR3（电机模式）",
                   "enum": ["dualr3_motor"]
                 },
                 {
@@ -548,7 +548,7 @@
                   "enum": ["t"]
                 },
                 {
-                  "title": "Zigbee Multi Channel",
+                  "title": "Zigbee 多路开关",
                   "enum": ["zb"]
                 }
               ],
@@ -558,99 +558,99 @@
             },
             "showAs": {
               "type": "string",
-              "title": "Show As (Simulation)",
-              "description": "Expose this device as a different HomeKit accessory type.",
+              "title": "在 HomeKit 中显示为",
+              "description": "选择此设备在 HomeKit 中呈现的配件类型。",
               "oneOf": [
                 {
-                  "title": "Switches (Default)",
+                  "title": "多个开关（默认）",
                   "enum": ["default"]
                 },
                 {
-                  "title": "Outlets",
+                  "title": "多个插座",
                   "enum": ["outlet"]
                 },
                 {
-                  "title": "1 Air Purifier",
+                  "title": "1 台空气净化器",
                   "enum": ["purifier"]
                 },
                 {
-                  "title": "1 Door",
+                  "title": "1 扇门",
                   "enum": ["door"]
                 },
                 {
-                  "title": "1 Doorbell",
+                  "title": "1 个门铃",
                   "enum": ["doorbell"]
                 },
                 {
-                  "title": "1 Garage Door",
+                  "title": "1 扇车库门",
                   "enum": ["garage"]
                 },
                 {
-                  "title": "2 Garage Doors",
+                  "title": "2 扇车库门",
                   "enum": ["garage_two"]
                 },
                 {
-                  "title": "4 Garage Doors",
+                  "title": "4 扇车库门",
                   "enum": ["garage_four"]
                 },
                 {
-                  "title": "1 Gate (As Garage Door)",
+                  "title": "1 扇大门（显示为车库门）",
                   "enum": ["gate"]
                 },
                 {
-                  "title": "1 Irrigation Valve",
+                  "title": "1 个灌溉阀",
                   "enum": ["valve"]
                 },
                 {
-                  "title": "2 Irrigation Valves",
+                  "title": "2 个灌溉阀",
                   "enum": ["valve_two"]
                 },
                 {
-                  "title": "4 Irrigation Valves",
+                  "title": "4 个灌溉阀",
                   "enum": ["valve_four"]
                 },
                 {
-                  "title": "1 Lock",
+                  "title": "1 把门锁",
                   "enum": ["lock"]
                 },
                 {
-                  "title": "1 Programmable Button",
+                  "title": "1 个可编程按钮",
                   "enum": ["p_button"]
                 },
                 {
-                  "title": "1 Sensor",
+                  "title": "1 个传感器",
                   "enum": ["sensor"]
                 },
                 {
-                  "title": "1 Switch & 1 Valve",
+                  "title": "1 个开关和 1 个阀门",
                   "enum": ["switch_valve"]
                 },
                 {
-                  "title": "1 Tap/Faucet",
+                  "title": "1 个水龙头",
                   "enum": ["tap"]
                 },
                 {
-                  "title": "2 Taps/Faucets",
+                  "title": "2 个水龙头",
                   "enum": ["tap_two"]
                 },
                 {
-                  "title": "1 Window",
+                  "title": "1 扇窗",
                   "enum": ["window"]
                 },
                 {
-                  "title": "1 Window Blind/Covering",
+                  "title": "1 扇窗帘／百叶窗",
                   "enum": ["blind"]
                 },
                 {
-                  "title": "1 Audio Receiver (External Accessory)",
+                  "title": "1 台音频接收器（独立配件）",
                   "enum": ["audio"]
                 },
                 {
-                  "title": "1 Set Top Box (External Accessory)",
+                  "title": "1 台机顶盒（独立配件）",
                   "enum": ["box"]
                 },
                 {
-                  "title": "1 Streaming Stick (External Accessory)",
+                  "title": "1 个流媒体棒（独立配件）",
                   "enum": ["stick"]
                 }
               ],
@@ -660,23 +660,23 @@
             },
             "showAsMotor": {
               "type": "string",
-              "title": "DUALR3 Accessory Type",
-              "description": "Select the accessory type to show in HomeKit.",
+              "title": "DUALR3 配件类型",
+              "description": "选择在 HomeKit 中显示的配件类型。",
               "oneOf": [
                 {
-                  "title": "Window Blind/Covering (Default)",
+                  "title": "窗帘／百叶窗（默认）",
                   "enum": ["blind"]
                 },
                 {
-                  "title": "Door",
+                  "title": "门",
                   "enum": ["door"]
                 },
                 {
-                  "title": "Garage Door",
+                  "title": "车库门",
                   "enum": ["garage"]
                 },
                 {
-                  "title": "Window",
+                  "title": "窗",
                   "enum": ["window"]
                 }
               ],
@@ -686,16 +686,16 @@
             },
             "hideChannels": {
               "type": "string",
-              "title": "Hide Channels",
-              "description": "A comma separated list of channels to hide for this device. For example '0' or '0,1,2'.",
+              "title": "隐藏通道",
+              "description": "填写需要隐藏的通道编号，以英文逗号分隔，例如 0 或 0,1,2。",
               "condition": {
                 "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].deviceId && ['dual_dualr2', 'dualr3_switch', '4ch', 't', 'zb'].includes(model.multiDevices[arrayIndices].deviceModel) && [undefined, 'default', 'outlet'].includes(model.multiDevices[arrayIndices].showAs) && !model.multiDevices[arrayIndices].ignoreDevice);"
               }
             },
             "inUsePowerThreshold": {
               "type": "integer",
-              "title": "Outlet 'In Use' Threshold",
-              "description": "HomeKit will set the 'In Use' status of outlet devices to true when the wattage is above this number. Must be 0 or more.",
+              "title": "插座“使用中”功率阈值（W）",
+              "description": "实际功率（W）超过此数值时，HomeKit 的插座状态显示为“使用中”。须大于或等于 0。",
               "placeholder": 0,
               "minimum": 0,
               "condition": {
@@ -704,51 +704,51 @@
             },
             "disableTimer": {
               "type": "boolean",
-              "title": "Disable Valve Timer",
-              "description": "If true, the timer for the valve will be removed.",
+              "title": "关闭阀门定时器",
+              "description": "开启后，移除阀门定时器。",
               "condition": {
                 "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && ['valve', 'valve_two', 'valve_four'].includes(model.multiDevices[arrayIndices].showAs) && !model.multiDevices[arrayIndices].ignoreDevice);"
               }
             },
             "inchChannels": {
               "type": "string",
-              "title": "Status By Inching",
-              "description": "A comma separated list of channels to show the on/off status based on inching mode. For example '1,2'.",
+              "title": "根据点动模式判断状态",
+              "description": "填写需要按点动模式显示开关状态的通道编号，以英文逗号分隔，例如 1,2。",
               "condition": {
                 "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && ['dual_dualr2', 'dualr3_switch', '4ch', 't', 'zb'].includes(model.multiDevices[arrayIndices].deviceModel) && [undefined, 'default', 'outlet'].includes(model.multiDevices[arrayIndices].showAs) && !model.multiDevices[arrayIndices].ignoreDevice);"
               }
             },
             "sensorType": {
               "type": "string",
-              "title": "Sensor Type",
-              "description": "The type of sensor to use.",
+              "title": "传感器类型",
+              "description": "选择要显示的传感器类型。",
               "oneOf": [
                 {
-                  "title": "Motion (Default)",
+                  "title": "人体移动（默认）",
                   "enum": ["motion"]
                 },
                 {
-                  "title": "Smoke/Fire",
+                  "title": "烟雾／火灾",
                   "enum": ["smoke"]
                 },
                 {
-                  "title": "Water/Leak",
+                  "title": "水浸／漏水",
                   "enum": ["water"]
                 },
                 {
-                  "title": "Carbon Monoxide",
+                  "title": "一氧化碳",
                   "enum": ["co"]
                 },
                 {
-                  "title": "Carbon Dioxide",
+                  "title": "二氧化碳",
                   "enum": ["co2"]
                 },
                 {
-                  "title": "Occupancy",
+                  "title": "人体占用",
                   "enum": ["occupancy"]
                 },
                 {
-                  "title": "Contact",
+                  "title": "接触（门窗）",
                   "enum": ["contact"]
                 }
               ],
@@ -758,8 +758,8 @@
             },
             "operationTime": {
               "type": "integer",
-              "title": "Operation Time (Deciseconds)",
-              "description": "Blinds/garage doors: the time to open/close the device. Locks: the time to show as unlocked. This setting is in deciseconds - count the time in seconds and multiply by 10, for example 75 for 7.5 seconds. Must be 20 or more.",
+              "title": "运行时间（0.1 秒）",
+              "description": "窗帘／车库门的打开或关闭耗时，或门锁保持解锁状态的时间。单位为 0.1 秒，例如 7.5 秒填 75。须大于或等于 20。",
               "placeholder": 100,
               "minimum": 20,
               "maximum": 2073600,
@@ -769,8 +769,8 @@
             },
             "operationTimeDown": {
               "type": "integer",
-              "title": "Operation Time Down (Deciseconds)",
-              "description": "If your garage door or blind has a different operation time for up and down, use this setting to specify the operation time DOWN (in deciseconds) and the other setting to specify the operation time UP. Otherwise leave blank. Must be 20 or more.",
+              "title": "向下运行时间（0.1 秒）",
+              "description": "车库门或窗帘上行和下行耗时不同时，在此填写下行耗时，在上一个运行时间字段填写上行耗时。单位为 0.1 秒，须大于或等于 20。耗时相同可留空。",
               "placeholder": 100,
               "minimum": 20,
               "maximum": 2073600,
@@ -780,8 +780,8 @@
             },
             "sensorId": {
               "type": "string",
-              "title": "Sensor",
-              "description": "A DW2 or Zigbee contact sensor can be used for a single garage door or lock to determine the current state. Enter the 10 digit eWeLink Device ID (normally in the format 1000ab23cd). Otherwise leave blank.",
+              "title": "门磁传感器 ID",
+              "description": "可使用 DW2 或 Zigbee 门磁判断单扇车库门或门锁的实时状态。填写 10 位易微联设备 ID（如 1000ab23cd），不使用时留空。",
               "minLength": 10,
               "maxLength": 10,
               "condition": {
@@ -790,24 +790,24 @@
             },
             "hideSensor": {
               "type": "boolean",
-              "title": "Hide Sensor",
-              "description": "Hide this contact sensor accessory from HomeKit.",
+              "title": "隐藏门磁传感器",
+              "description": "从 HomeKit 隐藏此门磁配件。",
               "condition": {
                 "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].sensorId && model.multiDevices[arrayIndices].sensorId.length === 10 && !model.multiDevices[arrayIndices].ignoreDevice);"
               }
             },
             "obstructId": {
               "type": "string",
-              "title": "Obstruction Switch",
-              "description": "An optional switch that will trigger the Obstruction Detected feature depending on its value. Otherwise leave blank.",
+              "title": "阻挡检测开关",
+              "description": "可指定一个开关，根据其状态触发车库门的阻挡检测功能。不使用时留空。",
               "condition": {
                 "functionBody": "return (model.multiDevices && model.multiDevices[arrayIndices] && ['garage'].includes(model.multiDevices[arrayIndices].showAs) && !model.multiDevices[arrayIndices].ignoreDevice);"
               }
             },
             "ipAddress": {
               "type": "string",
-              "title": "IP Address",
-              "description": "You can manually set the IP address for this device if it cannot be discovered by the plugin.",
+              "title": "手动指定 IP 地址",
+              "description": "插件无法自动发现设备时，可以手动填写设备 IP 地址。",
               "condition": {
                 "functionBody": "return (model.mode !== 'wan' && model.multiDevices && model.multiDevices[arrayIndices] && model.multiDevices[arrayIndices].deviceId && ['dual_dualr2', 'dualr3_switch', 'dualr3_motor', '4ch', 't'].includes(model.multiDevices[arrayIndices].deviceModel) && !model.multiDevices[arrayIndices].ignoreDevice);"
               }
@@ -816,32 +816,32 @@
         }
       },
       "lightDevices": {
-        "title": "Light Devices",
-        "description": "Optional settings for dimmer, bulb and LED strip devices.",
+        "title": "灯具和调光设备",
+        "description": "适用于调光器、灯泡和 LED 灯带的独立设置。",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "label": {
-              "title": "Label",
+              "title": "备注名称",
               "type": "string",
-              "description": "This setting has no effect except to help identify this device."
+              "description": "用于识别这条设置，不会更改易微联设备的实际名称。"
             },
             "deviceId": {
               "type": "string",
-              "title": "Device ID",
-              "description": "Enter the 10 digit eWeLink Device ID to begin.",
+              "title": "易微联设备 ID",
+              "description": "填写 10 位易微联设备 ID 后，即可查看对应设置。",
               "minLength": 10,
               "maxLength": 10
             },
             "overrideLogging": {
               "type": "string",
-              "title": "Device Logging Override",
-              "description": "Override the plugin-wide logging setting for this device only.",
+              "title": "此设备的日志级别",
+              "description": "只为此设备覆盖插件的全局日志设置。",
               "oneOf": [
-                { "title": "Standard", "enum": ["standard"] },
-                { "title": "Debug", "enum": ["debug"] },
-                { "title": "Disable", "enum": ["disable"] }
+                { "title": "标准", "enum": ["standard"] },
+                { "title": "调试", "enum": ["debug"] },
+                { "title": "关闭", "enum": ["disable"] }
               ],
               "condition": {
                 "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].deviceId && model.lightDevices[arrayIndices].deviceId.length === 10);"
@@ -849,16 +849,16 @@
             },
             "ignoreDevice": {
               "type": "boolean",
-              "title": "Hide From HomeKit",
-              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "title": "在 HomeKit 中隐藏此设备",
+              "description": "开启后，从 HomeKit 移除此配件并忽略它。",
               "condition": {
                 "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].deviceId && model.lightDevices[arrayIndices].deviceId.length === 10);"
               }
             },
             "deviceModel": {
               "type": "string",
-              "title": "Device Model",
-              "description": "This setting has no effect except showing the relevant options for this model below.",
+              "title": "设备型号",
+              "description": "选择型号后显示该型号的相关设置。此选项不会改变设备自身的型号。",
               "oneOf": [
                 {
                   "title": "Sonoff D1/R2",
@@ -897,11 +897,11 @@
                   "enum": ["king"]
                 },
                 {
-                  "title": "Zigbee Light (Dimmer)",
+                  "title": "Zigbee 灯（调光）",
                   "enum": ["zl_d"]
                 },
                 {
-                  "title": "Zigbee Light (Dimmer + CCT)",
+                  "title": "Zigbee 灯（调光和色温）",
                   "enum": ["zl_dc"]
                 }
               ],
@@ -911,15 +911,15 @@
             },
             "showAs": {
               "type": "string",
-              "title": "Show As (Simulation)",
-              "description": "Expose this device as a different HomeKit accessory type.",
+              "title": "在 HomeKit 中显示为",
+              "description": "选择此设备在 HomeKit 中呈现的配件类型。",
               "oneOf": [
                 {
-                  "title": "1 Light (Default)",
+                  "title": "1 盏灯（默认）",
                   "enum": ["default"]
                 },
                 {
-                  "title": "1 Fan",
+                  "title": "1 台风扇",
                   "enum": ["fan"]
                 }
               ],
@@ -928,9 +928,9 @@
               }
             },
             "brightnessStep": {
-              "title": "Brightness Step",
+              "title": "亮度调节步长",
               "type": "integer",
-              "description": "A minimum step for the brightness slider in the Home app. Must be 1 or more.",
+              "description": "Apple 家庭亮度滑块的最小调节步长，须大于或等于 1。",
               "placeholder": 1,
               "minimum": 1,
               "condition": {
@@ -938,9 +938,9 @@
               }
             },
             "adaptiveLightingShift": {
-              "title": "Adaptive Lighting Shift",
+              "title": "自适应照明色温偏移（mired）",
               "type": "integer",
-              "description": "The mired for each Adaptive Lighting update will be increased by this value, making the light appear warmer. Set to -1 to remove Adaptive Lighting feature. Must be -1 or more.",
+              "description": "每次自适应照明更新时将色温值（mired）增加此数值，让色温偏暖。填 -1 可关闭自适应照明功能，须大于或等于 -1。",
               "placeholder": 0,
               "minimum": -1,
               "condition": {
@@ -949,16 +949,16 @@
             },
             "offlineAsOff": {
               "type": "boolean",
-              "title": "Offline As Off",
-              "description": "If true, this accessory will show as off if reported offline.",
+              "title": "设备离线时显示为关闭",
+              "description": "设备被报告为离线时，Apple 家庭中显示为关闭。",
               "condition": {
                 "functionBody": "return (model.lightDevices && model.lightDevices[arrayIndices] && model.lightDevices[arrayIndices].deviceId && model.lightDevices[arrayIndices].deviceId.length === 10 && !model.lightDevices[arrayIndices].ignoreDevice);"
               }
             },
             "ipAddress": {
               "type": "string",
-              "title": "IP Address",
-              "description": "You can manually set the IP address for this device if it cannot be discovered by the plugin.",
+              "title": "手动指定 IP 地址",
+              "description": "插件无法自动发现设备时，可以手动填写设备 IP 地址。",
               "condition": {
                 "functionBody": "return (model.mode !== 'wan' && model.lightDevices && model.lightDevices[arrayIndices] && ['d1', 'bulbB05BLA19'].includes(model.lightDevices[arrayIndices].deviceModel) && !model.lightDevices[arrayIndices].ignoreDevice);"
               }
@@ -967,32 +967,32 @@
         }
       },
       "thDevices": {
-        "title": "Thermostat Devices",
-        "description": "Optional settings for thermostat devices, NSPanel, TH10/16 and THR316/320.",
+        "title": "温控和温湿度设备",
+        "description": "适用于恒温器、NSPanel、TH10/16 和 THR316/320 的独立设置。",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "label": {
-              "title": "Label",
+              "title": "备注名称",
               "type": "string",
-              "description": "This setting has no effect except to help identify this device."
+              "description": "用于识别这条设置，不会更改易微联设备的实际名称。"
             },
             "deviceId": {
               "type": "string",
-              "title": "Device ID",
-              "description": "Enter the 10 digit eWeLink Device ID to begin.",
+              "title": "易微联设备 ID",
+              "description": "填写 10 位易微联设备 ID 后，即可查看对应设置。",
               "minLength": 10,
               "maxLength": 10
             },
             "overrideLogging": {
               "type": "string",
-              "title": "Device Logging Override",
-              "description": "Override the plugin-wide logging setting for this device only.",
+              "title": "此设备的日志级别",
+              "description": "只为此设备覆盖插件的全局日志设置。",
               "oneOf": [
-                { "title": "Standard", "enum": ["standard"] },
-                { "title": "Debug", "enum": ["debug"] },
-                { "title": "Disable", "enum": ["disable"] }
+                { "title": "标准", "enum": ["standard"] },
+                { "title": "调试", "enum": ["debug"] },
+                { "title": "关闭", "enum": ["disable"] }
               ],
               "condition": {
                 "functionBody": "return (model.thDevices && model.thDevices[arrayIndices] && model.thDevices[arrayIndices].deviceId && model.thDevices[arrayIndices].deviceId.length === 10);"
@@ -1000,19 +1000,19 @@
             },
             "ignoreDevice": {
               "type": "boolean",
-              "title": "Hide From HomeKit",
-              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "title": "在 HomeKit 中隐藏此设备",
+              "description": "开启后，从 HomeKit 移除此配件并忽略它。",
               "condition": {
                 "functionBody": "return (model.thDevices && model.thDevices[arrayIndices] && model.thDevices[arrayIndices].deviceId && model.thDevices[arrayIndices].deviceId.length === 10);"
               }
             },
             "deviceModel": {
               "type": "string",
-              "title": "Device Model",
-              "description": "This setting has no effect except showing the relevant options for this model below.",
+              "title": "设备型号",
+              "description": "选择型号后显示该型号的相关设置。此选项不会改变设备自身的型号。",
               "oneOf": [
                 {
-                  "title": "Sonoff TH10/16 and THR316/320",
+                  "title": "Sonoff TH10/16 和 THR316/320",
                   "enum": ["th"]
                 },
                 {
@@ -1034,31 +1034,31 @@
             },
             "showAs": {
               "type": "string",
-              "title": "Show As (Simulation)",
-              "description": "Expose this device as a different HomeKit accessory type.",
+              "title": "在 HomeKit 中显示为",
+              "description": "选择此设备在 HomeKit 中呈现的配件类型。",
               "oneOf": [
                 {
-                  "title": "1 Switch + Sensors (Default)",
+                  "title": "1 个开关和传感器（默认）",
                   "enum": ["default"]
                 },
                 {
-                  "title": "1 Thermostat",
+                  "title": "1 个恒温器",
                   "enum": ["thermostat"]
                 },
                 {
-                  "title": "1 Heater",
+                  "title": "1 台加热器",
                   "enum": ["heater"]
                 },
                 {
-                  "title": "1 Cooler",
+                  "title": "1 台制冷设备",
                   "enum": ["cooler"]
                 },
                 {
-                  "title": "1 Humidifier",
+                  "title": "1 台加湿器",
                   "enum": ["humidifier"]
                 },
                 {
-                  "title": "1 Dehumidifier",
+                  "title": "1 台除湿机",
                   "enum": ["dehumidifier"]
                 }
               ],
@@ -1068,24 +1068,24 @@
             },
             "showHeatCool": {
               "type": "boolean",
-              "title": "Show Heat/Cool Modes",
-              "description": "If true, the 'Heat' and 'Cool' modes will be shown in HomeKit.",
+              "title": "显示制热和制冷模式",
+              "description": "开启后，在 HomeKit 中显示“制热”和“制冷”模式。",
               "condition": {
                 "functionBody": "return (model.thDevices && model.thDevices[arrayIndices] && ['th'].includes(model.thDevices[arrayIndices].deviceModel) && model.thDevices[arrayIndices].showAs === 'thermostat' && !model.thDevices[arrayIndices].ignoreDevice);"
               }
             },
             "hideSwitch": {
               "type": "boolean",
-              "title": "Hide Switch",
-              "description": "If true, this accessory will hide the TH10/16 switch from HomeKit.",
+              "title": "隐藏开关",
+              "description": "开启后，从 HomeKit 隐藏 TH10/16 的开关。",
               "condition": {
                 "functionBody": "return (model.thDevices && model.thDevices[arrayIndices] && ['th'].includes(model.thDevices[arrayIndices].deviceModel) && !['thermostat', 'heater', 'cooler', 'humidifier', 'dehumidifier'].includes(model.thDevices[arrayIndices].showAs) && !model.thDevices[arrayIndices].ignoreDevice);"
               }
             },
             "offset": {
               "type": "number",
-              "title": "Temperature Offset",
-              "description": "You can offset the temperature that the sensor reads. An offset of 2 means 2 degrees will be added to the recorded temperature. Can be positive or negative and can include a decimal point '.'.",
+              "title": "温度校准值",
+              "description": "对传感器读数进行温度校准。例如填 2，温度读数增加 2 度。可以是正数或负数，支持小数。",
               "placeholder": 0,
               "condition": {
                 "functionBody": "return (model.thDevices && model.thDevices[arrayIndices] && ['th', 'sc', 'hc', 'panel'].includes(model.thDevices[arrayIndices].deviceModel) && !model.thDevices[arrayIndices].ignoreDevice);"
@@ -1093,16 +1093,16 @@
             },
             "offsetFactor": {
               "type": "boolean",
-              "title": "Temperature Offset Factor",
-              "description": "If true then the above value will be used as a factor, i.e. the recorded temperature will be multipled by this number instead.",
+              "title": "以倍数校准温度",
+              "description": "开启后，上方数值作为倍数使用，将原始温度乘以该值。",
               "condition": {
                 "functionBody": "return (model.thDevices && model.thDevices[arrayIndices] && ['th', 'sc', 'hc', 'panel'].includes(model.thDevices[arrayIndices].deviceModel) && model.thDevices[arrayIndices].offset && !model.thDevices[arrayIndices].ignoreDevice);"
               }
             },
             "humidityOffset": {
               "type": "number",
-              "title": "Humidity Offset",
-              "description": "You can offset the humidity that the sensor reads. An offset of 2 means 2% will be added to the recorded relative humidity. Can be positive or negative.",
+              "title": "湿度校准值",
+              "description": "对传感器读数进行相对湿度校准。例如填 2，读数增加 2 个百分点。可以是正数或负数。",
               "placeholder": 0,
               "condition": {
                 "functionBody": "return (model.thDevices && model.thDevices[arrayIndices] && ['th', 'sc', 'hc'].includes(model.thDevices[arrayIndices].deviceModel) && !model.thDevices[arrayIndices].ignoreDevice);"
@@ -1110,16 +1110,16 @@
             },
             "humidityOffsetFactor": {
               "type": "boolean",
-              "title": "Humidity Offset %",
-              "description": "If true then the above value will be used as a factor, i.e. the recorded humidity will be multipled by this number instead.",
+              "title": "以倍数校准湿度",
+              "description": "开启后，上方数值作为倍数使用，将原始湿度乘以该值。",
               "condition": {
                 "functionBody": "return (model.thDevices && model.thDevices[arrayIndices] && ['th', 'sc', 'hc'].includes(model.thDevices[arrayIndices].deviceModel) && model.thDevices[arrayIndices].humidityOffset && !model.thDevices[arrayIndices].ignoreDevice);"
               }
             },
             "targetTempThreshold": {
               "type": "number",
-              "title": "Target Temperature Threshold",
-              "description": "You can add a threshold so the device only switches on when the current temperature is at least the threshold away from the target temperature. This can be useful for devices that don't require an exact temperature and you want to reduce the on-off cycles. Must be positive and can include a decimal point.",
+              "title": "目标温度启停阈值",
+              "description": "当前温度与目标温度的差值至少达到设定阈值时，设备才开启。可用于减少频繁启停。须为正数，支持小数。",
               "placeholder": 0,
               "condition": {
                 "functionBody": "return (model.thDevices && model.thDevices[arrayIndices] && ['th', 'sc', 'hc', 'panel'].includes(model.thDevices[arrayIndices].deviceModel) && ['heater'].includes(model.thDevices[arrayIndices].showAs) && !model.thDevices[arrayIndices].ignoreDevice);"
@@ -1127,8 +1127,8 @@
             },
             "minTarget": {
               "type": "integer",
-              "title": "Minimum Target Temperature",
-              "description": "Minimum target temperature for TH10/16 thermostat/heater/cooler simulation to show in HomeKit apps. Must be 0 or more.",
+              "title": "最低目标温度",
+              "description": "TH10/16 的恒温器、加热器或制冷设备在 Apple 家庭中可设定的最低目标温度。须大于或等于 0。",
               "placeholder": 10,
               "minimum": 0,
               "condition": {
@@ -1137,8 +1137,8 @@
             },
             "maxTarget": {
               "type": "integer",
-              "title": "Maximum Target Temperature",
-              "description": "Maximum target temperature for TH10/16 thermostat/heater/cooler simulation to show in HomeKit apps. Must be 1 or more, and greater than the minimum value set above.",
+              "title": "最高目标温度",
+              "description": "TH10/16 的恒温器、加热器或制冷设备在 Apple 家庭中可设定的最高目标温度。须大于或等于 1，并高于上述最低温度。",
               "placeholder": 30,
               "minimum": 1,
               "condition": {
@@ -1147,8 +1147,8 @@
             },
             "ipAddress": {
               "type": "string",
-              "title": "IP Address",
-              "description": "You can manually set the IP address for this Sonoff TH10/16 if it cannot be discovered by the plugin.",
+              "title": "手动指定 IP 地址",
+              "description": "插件无法自动发现 Sonoff TH10/16 时，可以手动填写其 IP 地址。",
               "condition": {
                 "functionBody": "return (model.mode !== 'wan' && model.thDevices && model.thDevices[arrayIndices] && ['th', 'panel'].includes(model.thDevices[arrayIndices].deviceModel) && !model.thDevices[arrayIndices].ignoreDevice);"
               }
@@ -1157,32 +1157,32 @@
         }
       },
       "fanDevices": {
-        "title": "Fan Devices",
-        "description": "Optional settings for iFan devices.",
+        "title": "风扇设备",
+        "description": "适用于 iFan 风扇的独立设置。",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "label": {
-              "title": "Label",
+              "title": "备注名称",
               "type": "string",
-              "description": "This setting has no effect except to help identify this device."
+              "description": "用于识别这条设置，不会更改易微联设备的实际名称。"
             },
             "deviceId": {
               "type": "string",
-              "title": "Device ID",
-              "description": "Enter the 10 digit eWeLink Device ID to begin.",
+              "title": "易微联设备 ID",
+              "description": "填写 10 位易微联设备 ID 后，即可查看对应设置。",
               "minLength": 10,
               "maxLength": 10
             },
             "overrideLogging": {
               "type": "string",
-              "title": "Device Logging Override",
-              "description": "Override the plugin-wide logging setting for this device only.",
+              "title": "此设备的日志级别",
+              "description": "只为此设备覆盖插件的全局日志设置。",
               "oneOf": [
-                { "title": "Standard", "enum": ["standard"] },
-                { "title": "Debug", "enum": ["debug"] },
-                { "title": "Disable", "enum": ["disable"] }
+                { "title": "标准", "enum": ["standard"] },
+                { "title": "调试", "enum": ["debug"] },
+                { "title": "关闭", "enum": ["disable"] }
               ],
               "condition": {
                 "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].deviceId && model.fanDevices[arrayIndices].deviceId.length === 10);"
@@ -1190,16 +1190,16 @@
             },
             "ignoreDevice": {
               "type": "boolean",
-              "title": "Hide From HomeKit",
-              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "title": "在 HomeKit 中隐藏此设备",
+              "description": "开启后，从 HomeKit 移除此配件并忽略它。",
               "condition": {
                 "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && model.fanDevices[arrayIndices].deviceId && model.fanDevices[arrayIndices].deviceId.length === 10);"
               }
             },
             "deviceModel": {
               "type": "string",
-              "title": "Device Model",
-              "description": "This setting has no effect except showing the relevant options for this model below.",
+              "title": "设备型号",
+              "description": "选择型号后显示该型号的相关设置。此选项不会改变设备自身的型号。",
               "oneOf": [
                 {
                   "title": "Sonoff iFan/02/03/04",
@@ -1212,24 +1212,24 @@
             },
             "hideLight": {
               "type": "boolean",
-              "title": "Hide Light Switch",
-              "description": "If true, the light switch will be hidden from HomeKit.",
+              "title": "隐藏照明开关",
+              "description": "开启后，从 HomeKit 隐藏风扇的照明开关。",
               "condition": {
                 "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && ['ifan'].includes(model.fanDevices[arrayIndices].deviceModel) && !model.fanDevices[arrayIndices].ignoreDevice);"
               }
             },
             "speedAsPercent": {
               "type": "boolean",
-              "title": "Show Speed As Percentage",
-              "description": "If true, the fan speed shows as a percentage (low 33%, medium 66%, high 99%) instead of levels 1 to 3. Siri's low, medium and high only work with a percentage. Changing this re-adds the fan to HomeKit, so check any scenes or automations that use it.",
+              "title": "风速显示为百分比",
+              "description": "开启后，低、中、高风速显示为 33%、66%、99%，Siri 才能使用低、中、高风速口令。更改此项会重新添加风扇配件，请检查使用它的场景和自动化。",
               "condition": {
                 "functionBody": "return (model.fanDevices && model.fanDevices[arrayIndices] && ['ifan'].includes(model.fanDevices[arrayIndices].deviceModel) && !model.fanDevices[arrayIndices].ignoreDevice);"
               }
             },
             "ipAddress": {
               "type": "string",
-              "title": "IP Address",
-              "description": "You can manually set the IP address for this device if it cannot be discovered by the plugin.",
+              "title": "手动指定 IP 地址",
+              "description": "插件无法自动发现设备时，可以手动填写设备 IP 地址。",
               "condition": {
                 "functionBody": "return (model.mode !== 'wan' && model.fanDevices && model.fanDevices[arrayIndices] && ['ifan'].includes(model.fanDevices[arrayIndices].deviceModel) && !model.fanDevices[arrayIndices].ignoreDevice);"
               }
@@ -1238,32 +1238,32 @@
         }
       },
       "sensorDevices": {
-        "title": "Sensor Devices",
-        "description": "Optional settings for the DW2 and Zigbee sensor devices.",
+        "title": "传感器设备",
+        "description": "适用于 DW2 和 Zigbee 传感器的独立设置。",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "label": {
-              "title": "Label",
+              "title": "备注名称",
               "type": "string",
-              "description": "This setting has no effect except to help identify this device."
+              "description": "用于识别这条设置，不会更改易微联设备的实际名称。"
             },
             "deviceId": {
               "type": "string",
-              "title": "Device ID",
-              "description": "Enter the 10 digit eWeLink Device ID to begin.",
+              "title": "易微联设备 ID",
+              "description": "填写 10 位易微联设备 ID 后，即可查看对应设置。",
               "minLength": 10,
               "maxLength": 10
             },
             "overrideLogging": {
               "type": "string",
-              "title": "Device Logging Override",
-              "description": "Override the plugin-wide logging setting for this device only.",
+              "title": "此设备的日志级别",
+              "description": "只为此设备覆盖插件的全局日志设置。",
               "oneOf": [
-                { "title": "Standard", "enum": ["standard"] },
-                { "title": "Debug", "enum": ["debug"] },
-                { "title": "Disable", "enum": ["disable"] }
+                { "title": "标准", "enum": ["standard"] },
+                { "title": "调试", "enum": ["debug"] },
+                { "title": "关闭", "enum": ["disable"] }
               ],
               "condition": {
                 "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].deviceId && model.sensorDevices[arrayIndices].deviceId.length === 10);"
@@ -1271,39 +1271,39 @@
             },
             "ignoreDevice": {
               "type": "boolean",
-              "title": "Hide From HomeKit",
-              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "title": "在 HomeKit 中隐藏此设备",
+              "description": "开启后，从 HomeKit 移除此配件并忽略它。",
               "condition": {
                 "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && model.sensorDevices[arrayIndices].deviceId && model.sensorDevices[arrayIndices].deviceId.length === 10);"
               }
             },
             "deviceModel": {
               "type": "string",
-              "title": "Device Model",
-              "description": "This setting has no effect except showing the relevant options for this model below.",
+              "title": "设备型号",
+              "description": "选择型号后显示该型号的相关设置。此选项不会改变设备自身的型号。",
               "oneOf": [
                 {
-                  "title": "Sonoff DW2-Wifi",
+                  "title": "Sonoff DW2 Wi-Fi 门磁",
                   "enum": ["dw"]
                 },
                 {
-                  "title": "Sonoff SNZB-01 Button",
+                  "title": "Sonoff SNZB-01 按钮",
                   "enum": ["snzb01"]
                 },
                 {
-                  "title": "Sonoff SNZB-02 Temp/Humidity",
+                  "title": "Sonoff SNZB-02 温湿度",
                   "enum": ["snzb02"]
                 },
                 {
-                  "title": "Sonoff SNZB-03 Motion",
+                  "title": "Sonoff SNZB-03 人体移动",
                   "enum": ["snzb03"]
                 },
                 {
-                  "title": "Sonoff SNZB-04 Door/Window",
+                  "title": "Sonoff SNZB-04 门窗传感器",
                   "enum": ["snzb04"]
                 },
                 {
-                  "title": "Zigbee Leak Sensor",
+                  "title": "Zigbee 漏水传感器",
                   "enum": ["leak"]
                 }
               ],
@@ -1313,15 +1313,15 @@
             },
             "showAs": {
               "type": "string",
-              "title": "Show As (Simulation)",
-              "description": "Expose this device as a different HomeKit accessory type.",
+              "title": "在 HomeKit 中显示为",
+              "description": "选择此设备在 HomeKit 中呈现的配件类型。",
               "oneOf": [
                 {
-                  "title": "1 Contact Sensor (Default)",
+                  "title": "1 个接触传感器（默认）",
                   "enum": ["default"]
                 },
                 {
-                  "title": "1 Leak Sensor",
+                  "title": "1 个漏水传感器",
                   "enum": ["sensor_leak"]
                 }
               ],
@@ -1331,8 +1331,8 @@
             },
             "lowBattThreshold": {
               "type": "integer",
-              "title": "Low Battery Threshold",
-              "description": "HomeKit will set the low battery status for this device when the battery (if it has one) reaches this percentage level. Must be 5 or more.",
+              "title": "低电量阈值（%）",
+              "description": "设备（如有电池）电量降至此百分比时，HomeKit 显示低电量。须大于或等于 5。",
               "placeholder": 25,
               "minimum": 5,
               "condition": {
@@ -1341,8 +1341,8 @@
             },
             "offset": {
               "type": "number",
-              "title": "Temperature Offset",
-              "description": "You can offset the temperature that the SNZB-02 sensor reads. An offset of 2 means 2 degrees will be added to the recorded temperature. Can be positive or negative and can include a decimal point '.'.",
+              "title": "温度校准值",
+              "description": "对 SNZB-02 的温度读数进行校准。例如填 2，温度读数增加 2 度。可以是正数或负数，支持小数。",
               "placeholder": 0,
               "condition": {
                 "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && ['snzb02'].includes(model.sensorDevices[arrayIndices].deviceModel) && !model.sensorDevices[arrayIndices].ignoreDevice);"
@@ -1350,16 +1350,16 @@
             },
             "offsetFactor": {
               "type": "boolean",
-              "title": "Temperature Offset Factor",
-              "description": "If true then the above value will be used as a factor, i.e. the recorded temperature will be multipled by this number instead.",
+              "title": "以倍数校准温度",
+              "description": "开启后，上方数值作为倍数使用，将原始温度乘以该值。",
               "condition": {
                 "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && ['snzb02'].includes(model.sensorDevices[arrayIndices].deviceModel) && sensorDevices[arrayIndices].offset && !model.sensorDevices[arrayIndices].ignoreDevice);"
               }
             },
             "humidityOffset": {
               "type": "number",
-              "title": "Humidity Offset",
-              "description": "You can offset the humidity that the SNZB-02 sensor reads. An offset of 2 means 2% will be added to the recorded relative humidity. Can be positive or negative.",
+              "title": "湿度校准值",
+              "description": "对 SNZB-02 的相对湿度读数进行校准。例如填 2，读数增加 2 个百分点。可以是正数或负数。",
               "placeholder": 0,
               "condition": {
                 "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && ['snzb02'].includes(model.sensorDevices[arrayIndices].deviceModel) && !model.sensorDevices[arrayIndices].ignoreDevice);"
@@ -1367,32 +1367,32 @@
             },
             "humidityOffsetFactor": {
               "type": "boolean",
-              "title": "Humidity Offset %",
-              "description": "If true then the above value will be used as a factor, i.e. the recorded humidity will be multipled by this number instead.",
+              "title": "以倍数校准湿度",
+              "description": "开启后，上方数值作为倍数使用，将原始湿度乘以该值。",
               "condition": {
                 "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && ['snzb02'].includes(model.sensorDevices[arrayIndices].deviceModel) && sensorDevices[arrayIndices].humidityOffset && !model.sensorDevices[arrayIndices].ignoreDevice);"
               }
             },
             "hideLongDouble": {
               "type": "boolean",
-              "title": "Hide Long & Double Press",
-              "description": "If true, double and long press options will be hidden for this Zigbee Button.",
+              "title": "隐藏双击和长按",
+              "description": "开启后，隐藏 Zigbee 按钮的双击和长按操作。",
               "condition": {
                 "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && ['snzb01'].includes(model.sensorDevices[arrayIndices].deviceModel) && !model.sensorDevices[arrayIndices].ignoreDevice);"
               }
             },
             "scaleBattery": {
               "type": "boolean",
-              "title": "Scale Battery",
-              "description": "If true, the battery reading for this Zigbee Contact Sensor will be multiplied by 10.",
+              "title": "电量读数乘以 10",
+              "description": "开启后，将此 Zigbee 门磁的电量读数乘以 10。",
               "condition": {
                 "functionBody": "return (model.sensorDevices && model.sensorDevices[arrayIndices] && ['snzb04'].includes(model.sensorDevices[arrayIndices].deviceModel) && !model.sensorDevices[arrayIndices].ignoreDevice);"
               }
             },
             "sensorTimeDifference": {
               "type": "integer",
-              "title": "Sensor Lag",
-              "description": "An offset in seconds to ignore notifications if the delay between this Zigbee Motion/Leak activating or Zigbee Button press and the plugin receiving the notification is greater than this number. Must be 5 or more.",
+              "title": "传感器事件超时（秒）",
+              "description": "Zigbee 人体移动／漏水传感器或按钮事件超过指定秒数才送达插件时，忽略该事件。须大于或等于 5 秒。",
               "placeholder": 60,
               "minimum": 5,
               "maximum": 2073600,
@@ -1404,32 +1404,32 @@
         }
       },
       "rfDevices": {
-        "title": "RF Devices",
-        "description": "Optional settings for RF Bridge devices.",
+        "title": "RF 射频设备",
+        "description": "适用于 RF 射频网关的独立设置。",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "label": {
-              "title": "Label",
+              "title": "备注名称",
               "type": "string",
-              "description": "This setting has no effect except to help identify this device."
+              "description": "用于识别这条设置，不会更改易微联设备的实际名称。"
             },
             "deviceId": {
               "type": "string",
-              "title": "Device ID",
-              "description": "Enter the 10 digit eWeLink Device ID to begin.",
+              "title": "易微联设备 ID",
+              "description": "填写 10 位易微联设备 ID 后，即可查看对应设置。",
               "minLength": 10,
               "maxLength": 10
             },
             "overrideLogging": {
               "type": "string",
-              "title": "Device Logging Override",
-              "description": "Override the plugin-wide logging setting for this device only.",
+              "title": "此设备的日志级别",
+              "description": "只为此设备覆盖插件的全局日志设置。",
               "oneOf": [
-                { "title": "Standard", "enum": ["standard"] },
-                { "title": "Debug", "enum": ["debug"] },
-                { "title": "Disable", "enum": ["disable"] }
+                { "title": "标准", "enum": ["standard"] },
+                { "title": "调试", "enum": ["debug"] },
+                { "title": "关闭", "enum": ["disable"] }
               ],
               "condition": {
                 "functionBody": "return (model.rfDevices && model.rfDevices[arrayIndices] && model.rfDevices[arrayIndices].deviceId && model.rfDevices[arrayIndices].deviceId.length === 10);"
@@ -1437,24 +1437,24 @@
             },
             "ignoreDevice": {
               "type": "boolean",
-              "title": "Hide From HomeKit",
-              "description": "If true, this accessory will be removed and ignored from HomeKit.",
+              "title": "在 HomeKit 中隐藏此设备",
+              "description": "开启后，从 HomeKit 移除此配件并忽略它。",
               "condition": {
                 "functionBody": "return (model.rfDevices && model.rfDevices[arrayIndices] && model.rfDevices[arrayIndices].deviceId && model.rfDevices[arrayIndices].deviceId.length === 10);"
               }
             },
             "resetOnStartup": {
-              "title": "Reset Subdevices",
+              "title": "重建子设备",
               "type": "boolean",
-              "description": "If true, the plugin will remove and re-add all subdevices when the plugin initialises. Useful if adding or removing subdevices via the eWeLink app.",
+              "description": "开启后，插件启动时会移除并重新添加该网关的全部子设备。易微联 App 中添加或移除子设备后，可以使用此项。可能影响对应的 HomeKit 场景和自动化。",
               "condition": {
                 "functionBody": "return (model.rfDevices && model.rfDevices[arrayIndices] && model.rfDevices[arrayIndices].deviceId && model.rfDevices[arrayIndices].deviceId.length === 10 && !model.rfDevices[arrayIndices].ignoreDevice);"
               }
             },
             "ipAddress": {
               "type": "string",
-              "title": "IP Address",
-              "description": "You can manually set the IP address for this device if it cannot be discovered by the plugin.",
+              "title": "手动指定 IP 地址",
+              "description": "插件无法自动发现设备时，可以手动填写设备 IP 地址。",
               "condition": {
                 "functionBody": "return (model.mode !== 'wan' && model.rfDevices && model.rfDevices[arrayIndices] && model.rfDevices[arrayIndices].deviceId && model.rfDevices[arrayIndices].deviceId.length === 10 && !model.rfDevices[arrayIndices].ignoreDevice);"
               }
@@ -1463,39 +1463,39 @@
         }
       },
       "bridgeSensors": {
-        "title": "RF Sensor Devices",
-        "description": "Optional settings for RF Bridge subdevices to expose different sensor types (<a href=\"https://github.com/homebridge-plugins/homebridge-ewelink/wiki/RF-Bridge-Sensors\" target=\"_blank\">more info</a>).",
+        "title": "RF 射频传感器",
+        "description": "为 RF 射频子设备设置不同的传感器类型（<a href=\"https://github.com/homebridge-plugins/homebridge-ewelink/wiki/RF-Bridge-Sensors\" target=\"_blank\">查看说明</a>）。",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "label": {
-              "title": "Label",
+              "title": "备注名称",
               "type": "string",
-              "description": "This setting has no effect except to help identify this device."
+              "description": "用于识别这条设置，不会更改易微联设备的实际名称。"
             },
             "fullDeviceId": {
               "type": "string",
-              "title": "Sensor Device ID",
-              "description": "Enter the Device ID of the sensor to begin (13 digits normally in the format 1000ab23cdSW2).",
+              "title": "子设备 ID",
+              "description": "填写 13 位子设备 ID（通常为 1000ab23cdSW2 的格式）。",
               "minLength": 13,
               "maxLength": 15
             },
             "deviceType": {
               "type": "string",
-              "title": "Device Type",
-              "description": "Select the type of RF device this is.",
+              "title": "设备类型",
+              "description": "选择 RF 射频设备类型。",
               "oneOf": [
                 {
-                  "title": "Button(s) (Default)",
+                  "title": "按钮（默认）",
                   "enum": ["button"]
                 },
                 {
-                  "title": "Curtain",
+                  "title": "窗帘",
                   "enum": ["curtain"]
                 },
                 {
-                  "title": "Sensor/Doorbell",
+                  "title": "传感器／门铃",
                   "enum": ["sensor"]
                 }
               ],
@@ -1505,23 +1505,23 @@
             },
             "curtainType": {
               "type": "string",
-              "title": "Curtain Type",
-              "description": "Select the type of accessory you would like to expose this as.",
+              "title": "窗帘类型",
+              "description": "选择要在 HomeKit 中显示的配件类型。",
               "oneOf": [
                 {
-                  "title": "3 Buttons (Open, Close, Stop) (Default)",
+                  "title": "3 个按钮（打开、关闭、停止）（默认）",
                   "enum": ["buttons"]
                 },
                 {
-                  "title": "Window Blind/Covering",
+                  "title": "窗帘／百叶窗",
                   "enum": ["blind"]
                 },
                 {
-                  "title": "Door",
+                  "title": "门",
                   "enum": ["door"]
                 },
                 {
-                  "title": "Window",
+                  "title": "窗",
                   "enum": ["window"]
                 }
               ],
@@ -1531,8 +1531,8 @@
             },
             "operationTime": {
               "type": "integer",
-              "title": "Operation Time (Deciseconds)",
-              "description": "The time to open/close the device. This setting is in deciseconds - count the time in seconds and multiply by 10, for example 75 for 7.5 seconds. Must be 20 or more.",
+              "title": "运行时间（0.1 秒）",
+              "description": "设备打开／关闭所需的时间。单位为 0.1 秒，例如 7.5 秒填 75。须大于或等于 20。",
               "placeholder": 100,
               "minimum": 20,
               "maximum": 2073600,
@@ -1542,8 +1542,8 @@
             },
             "operationTimeDown": {
               "type": "integer",
-              "title": "Operation Time Down (Deciseconds)",
-              "description": "If your device has a different operation time for up and down, use this setting to specify the operation time DOWN (in deciseconds) and the other setting to specify the operation time UP. Otherwise leave blank. Must be 20 or more.",
+              "title": "向下运行时间（0.1 秒）",
+              "description": "设备上行和下行耗时不同时，在此填写下行耗时，在上一个运行时间字段填写上行耗时。单位为 0.1 秒，须大于或等于 20。耗时相同可留空。",
               "placeholder": 100,
               "minimum": 20,
               "maximum": 2073600,
@@ -1553,43 +1553,43 @@
             },
             "type": {
               "type": "string",
-              "title": "Sensor Type",
-              "description": "Select the type of sensor you would like to expose this as.",
+              "title": "传感器类型",
+              "description": "选择要在 HomeKit 中显示的传感器类型。",
               "oneOf": [
                 {
-                  "title": "Motion (Default)",
+                  "title": "人体移动（默认）",
                   "enum": ["motion"]
                 },
                 {
-                  "title": "Smoke/Fire",
+                  "title": "烟雾／火灾",
                   "enum": ["smoke"]
                 },
                 {
-                  "title": "Water/Leak",
+                  "title": "水浸／漏水",
                   "enum": ["water"]
                 },
                 {
-                  "title": "Carbon Monoxide",
+                  "title": "一氧化碳",
                   "enum": ["co"]
                 },
                 {
-                  "title": "Carbon Dioxide",
+                  "title": "二氧化碳",
                   "enum": ["co2"]
                 },
                 {
-                  "title": "Occupancy",
+                  "title": "人体占用",
                   "enum": ["occupancy"]
                 },
                 {
-                  "title": "Contact",
+                  "title": "接触（门窗）",
                   "enum": ["contact"]
                 },
                 {
-                  "title": "Programmable Button",
+                  "title": "可编程按钮",
                   "enum": ["p_button"]
                 },
                 {
-                  "title": "Doorbell",
+                  "title": "门铃",
                   "enum": ["doorbell"]
                 }
               ],
@@ -1599,8 +1599,8 @@
             },
             "sensorTimeLength": {
               "type": "integer",
-              "title": "Sensor Time Length",
-              "description": "The number of seconds which the sensor tile in the Home app will light up for if this sensor is activated. Must be 1 or more.",
+              "title": "传感器触发持续时间（秒）",
+              "description": "传感器触发后，在 Apple 家庭中保持触发状态的时间（秒）。须大于或等于 1。",
               "placeholder": 60,
               "minimum": 1,
               "maximum": 2073600,
@@ -1610,8 +1610,8 @@
             },
             "sensorTimeDifference": {
               "type": "integer",
-              "title": "Sensor Lag",
-              "description": "An offset in seconds to ignore notifications if the delay between this sensor activating and the plugin receiving the notification is greater than this number. Must be 5 or more.",
+              "title": "传感器事件超时（秒）",
+              "description": "传感器触发事件超过指定秒数才送达插件时，忽略该事件。须大于或等于 5 秒。",
               "placeholder": 60,
               "minimum": 5,
               "maximum": 2073600,
@@ -1621,8 +1621,8 @@
             },
             "sensorWebHook": {
               "type": "string",
-              "title": "Sensor Web Hook",
-              "description": "A URL for the plugin to ping when the sensor is activated.",
+              "title": "传感器 Webhook",
+              "description": "传感器触发时，插件会请求此 URL。",
               "placeholder": "http://192.168.1.1/endpoint",
               "condition": {
                 "functionBody": "return (model.bridgeSensors && model.bridgeSensors[arrayIndices] && model.bridgeSensors[arrayIndices].type && model.bridgeSensors[arrayIndices].deviceType === 'sensor' && ['motion', 'smoke', 'water', 'co', 'co2', 'occupancy', 'contact', 'p_button', 'doorbell'].includes(model.bridgeSensors[arrayIndices].type));"
@@ -1636,13 +1636,13 @@
   "layout": [
     {
       "type": "fieldset",
-      "title": "Required Settings",
+      "title": "登录易微联与设备连接",
       "items": ["username", "password", "mode"]
     },
     {
       "type": "fieldset",
-      "title": "Advanced Settings",
-      "description": "Advanced settings for the plugin, including account and API options.",
+      "title": "高级设置（选填）",
+      "description": "通常保留默认值即可。遇到登录、连接、日志或 API 配置需求时再展开。",
       "expandable": true,
       "items": [
         "language",
@@ -1658,10 +1658,10 @@
     },
     {
       "key": "singleDevices",
-      "title": "Single Channel Devices",
-      "description": "Optional settings for single-channel switch, outlet and light switch devices.",
+      "title": "单路开关和插座",
+      "description": "适用于单路开关、插座和墙壁开关的独立设置。",
       "expandable": true,
-      "add": "Add Another Device",
+      "add": "添加设备设置",
       "type": "array",
       "items": [
         {
@@ -1692,10 +1692,10 @@
     },
     {
       "key": "multiDevices",
-      "title": "Multi Channel Devices",
-      "description": "Optional settings for multi-channel switch, outlet and light switch devices.",
+      "title": "多路开关和插座",
+      "description": "适用于多路开关、插座和墙壁开关的独立设置。",
       "expandable": true,
-      "add": "Add Another Device",
+      "add": "添加设备设置",
       "type": "array",
       "items": [
         {
@@ -1725,10 +1725,10 @@
     },
     {
       "key": "lightDevices",
-      "title": "Light Devices",
-      "description": "Optional settings for dimmer, bulb and LED strip devices.",
+      "title": "灯具和调光设备",
+      "description": "适用于调光器、灯泡和 LED 灯带的独立设置。",
       "expandable": true,
-      "add": "Add Another Device",
+      "add": "添加设备设置",
       "type": "array",
       "items": [
         {
@@ -1750,10 +1750,10 @@
     },
     {
       "key": "thDevices",
-      "title": "Thermostat Devices",
-      "description": "Optional settings for thermostat devices, NSPanel and the TH10/16.",
+      "title": "温控和温湿度设备",
+      "description": "适用于恒温器、NSPanel 和 TH10/16 的独立设置。",
       "expandable": true,
-      "add": "Add Another Device",
+      "add": "添加设备设置",
       "type": "array",
       "items": [
         {
@@ -1781,10 +1781,10 @@
     },
     {
       "key": "fanDevices",
-      "title": "Fan Devices",
-      "description": "Optional settings for iFan devices.",
+      "title": "风扇设备",
+      "description": "适用于 iFan 风扇的独立设置。",
       "expandable": true,
-      "add": "Add Another Device",
+      "add": "添加设备设置",
       "type": "array",
       "items": [
         {
@@ -1804,10 +1804,10 @@
     },
     {
       "key": "sensorDevices",
-      "title": "Sensor Devices",
-      "description": "Optional settings for the DW2 and Zigbee sensor devices.",
+      "title": "传感器设备",
+      "description": "适用于 DW2 和 Zigbee 传感器的独立设置。",
       "expandable": true,
-      "add": "Add Another Device",
+      "add": "添加设备设置",
       "type": "array",
       "items": [
         {
@@ -1833,10 +1833,10 @@
     },
     {
       "key": "rfDevices",
-      "title": "RF Bridge Devices",
-      "description": "Optional settings for RF Bridge devices.",
+      "title": "RF 射频网关",
+      "description": "适用于 RF 射频网关的独立设置。",
       "expandable": true,
-      "add": "Add Another Device",
+      "add": "添加设备设置",
       "type": "array",
       "items": [
         {
@@ -1854,10 +1854,10 @@
     },
     {
       "key": "bridgeSensors",
-      "title": "RF Subdevices",
-      "description": "Optional settings for RF Bridge subdevices to expose different sensor types (<a href=\"https://github.com/homebridge-plugins/homebridge-ewelink/wiki/RF-Bridge-Sensors\" target=\"_blank\">more info</a>).",
+      "title": "RF 射频子设备",
+      "description": "为 RF 射频子设备设置不同的传感器类型（<a href=\"https://github.com/homebridge-plugins/homebridge-ewelink/wiki/RF-Bridge-Sensors\" target=\"_blank\">查看说明</a>）。",
       "expandable": true,
-      "add": "Add Another Sensor",
+      "add": "添加传感器设置",
       "type": "array",
       "items": [
         {

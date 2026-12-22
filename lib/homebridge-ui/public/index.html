@@ -1,503 +1,791 @@
 <style>
-  .dark-mode {
-    background-color: #242424;
-    color: lightgrey;
-
-    .form-control {
-      background-color: #333333 !important;
-      border: none !important;
-      color: #eeeeee !important;
-    }
-
-    thead, tbody, tr {
-      border-style: hidden;
-    }
-
-    th {
-      color: #eeeeee !important;
-      font-weight: 500 !important;
-    }
-
-    .list-group-item {
-      background-color: #333333;
-      border-color: #444444;
-      color: #eeeeee;
-    }
-
-    .text-muted {
-      color: #aaaaaa !important;
-    }
+  #ewelinkWorkspace {
+    --ew-bg: #f5f6f9;
+    --ew-panel: #ffffff;
+    --ew-inset: #f2f4f7;
+    --ew-border: #dce1e8;
+    --ew-text: #222a35;
+    --ew-muted: #596575;
+    --ew-accent: #5145b5;
+    --ew-accent-ink: #ffffff;
+    --ew-selected: #eeecfc;
+    --ew-success: #17683c;
+    --ew-warning: #865500;
+    --ew-danger: #b42332;
+    color: var(--ew-text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    min-width: 0;
+    color-scheme: light;
   }
-  .min-w-50 {
-    min-width: 50px;
-  }
-  .action-desc {
-    font-size: 0.85rem;
-  }
-  #cloudManagement .form-control, #cloudManagement .btn {
-    min-height: 44px;
-  }
-  #cloudManagement select {
-    background-image: none;
-  }
-  #cloudManagement button, #cloudManagement summary {
-    touch-action: manipulation;
-  }
-  .management-actions, .management-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .management-heading {
-    justify-content: space-between;
-  }
-  .management-fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 0.5rem 1rem;
-  }
-  .management-value {
-    overflow-wrap: anywhere;
-  }
-  #cloudManagement details > summary {
-    cursor: pointer;
-    padding: 0.75rem 0;
-    font-weight: 500;
-  }
-  #cloudManagement [hidden] {
-    display: none !important;
-  }
-  .dark-mode #cloudManagement {
+  :is(.dark-mode, [data-bs-theme="dark"]) #ewelinkWorkspace, #ewelinkWorkspace.dark-mode {
+    --ew-bg: #242424;
+    --ew-panel: #2b2d31;
+    --ew-inset: #24262a;
+    --ew-border: #454952;
+    --ew-text: #f1f2f5;
+    --ew-muted: #c0c5ce;
+    --ew-accent: #b4aaff;
+    --ew-accent-ink: #202039;
+    --ew-selected: #3d3857;
+    --ew-success: #91e0b3;
+    --ew-warning: #f6cf8c;
+    --ew-danger: #ffadb5;
     color-scheme: dark;
   }
-  .dark-mode #cloudManagement .border-top, .dark-mode #cloudManagement .border-bottom {
-    border-color: #444444 !important;
+  #ewelinkWorkspace *, #ewelinkWorkspace *::before, #ewelinkWorkspace *::after { box-sizing: border-box; }
+  #ewelinkWorkspace [hidden] { display: none !important; }
+  #ewelinkWorkspace h2, #ewelinkWorkspace h3, #ewelinkWorkspace h4 {
+    color: var(--ew-text);
+    line-height: 1.3;
+    margin: 0;
+    text-wrap: balance;
   }
-  select {
-    background-image:
-      linear-gradient(45deg, transparent 50%, gray 50%),
-      linear-gradient(135deg, gray 50%, transparent 50%),
-      linear-gradient(to right, #ccc, #ccc);
-    background-position:
-      calc(100% - 20px) calc(1em + 2px),
-      calc(100% - 15px) calc(1em + 2px),
-      calc(100% - 2.5em) 0.5em;
-    background-size:
-      5px 5px,
-      5px 5px,
-      1px 1.5em;
-    background-repeat: no-repeat;
+  #ewelinkWorkspace .text-muted { color: var(--ew-muted) !important; }
+  #ewelinkWorkspace .text-danger { color: var(--ew-danger) !important; }
+  #ewelinkWorkspace #firmwareConfirmation {
+    color: var(--ew-text);
+    background: var(--ew-inset);
+    border: 1px solid var(--ew-warning);
+    border-radius: 8px;
+  }
+  #ewelinkWorkspace .form-control {
+    background: var(--ew-inset);
+    color: var(--ew-text);
+    border: 1px solid var(--ew-border);
+    border-radius: 8px;
+    font-size: 1rem;
+    min-height: 44px;
+  }
+  #ewelinkWorkspace select.form-control { appearance: auto; background-image: none; }
+  #ewelinkWorkspace .form-control::placeholder { color: var(--ew-muted); opacity: 0.9; }
+  #ewelinkWorkspace button, #ewelinkWorkspace summary, #ewelinkWorkspace .btn { touch-action: manipulation; }
+  #ewelinkWorkspace .btn { min-height: 44px; border-radius: 8px; font-weight: 600; text-transform: none; white-space: normal; }
+  #ewelinkWorkspace .btn-primary { color: var(--ew-accent-ink); background: var(--ew-accent); border-color: var(--ew-accent); }
+  #ewelinkWorkspace .btn-primary:hover:not(:disabled) { filter: brightness(1.09); }
+  #ewelinkWorkspace .btn-outline-primary { color: var(--ew-accent); background: transparent; border-color: var(--ew-accent); }
+  #ewelinkWorkspace .btn-outline-primary:hover:not(:disabled) { background: var(--ew-selected); }
+  #ewelinkWorkspace .btn-outline-secondary { color: var(--ew-text); border-color: var(--ew-border); background: transparent; }
+  #ewelinkWorkspace .btn-outline-secondary:hover:not(:disabled) { background: var(--ew-inset); }
+  #ewelinkWorkspace .btn:disabled, #ewelinkWorkspace button:disabled { cursor: not-allowed; opacity: 0.65; }
+  #ewelinkWorkspace :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--ew-accent);
+    outline-offset: 2px;
+  }
+  #ewelinkWorkspace .management-actions, #ewelinkWorkspace .management-heading {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  #ewelinkWorkspace .management-heading { justify-content: space-between; }
+  #ewelinkWorkspace .management-fields {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 12px;
+  }
+  #ewelinkWorkspace .management-value { overflow-wrap: anywhere; }
+  #ewelinkWorkspace .action-desc, #ewelinkWorkspace .ew-caption { font-size: 0.84rem; line-height: 1.5; }
+  #ewelinkWorkspace .min-w-50 { min-width: 50px; }
+  #ewelinkWorkspace .border-top, #ewelinkWorkspace .border-bottom { border-color: var(--ew-border) !important; }
+  #ewelinkWorkspace .ew-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;
+  }
+  #ewelinkWorkspace .ew-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.025em; }
+  #ewelinkWorkspace .ew-help-link {
+    color: var(--ew-accent); border: 0; background: transparent; min-height: 44px; padding: 6px 10px;
+    font: inherit; font-weight: 600; border-radius: 8px; cursor: pointer; flex: 0 0 auto;
+  }
+  #ewelinkWorkspace .ew-help-link:hover { background: var(--ew-selected); }
+  #ewelinkWorkspace .ew-nav {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    background: var(--ew-inset); border: 1px solid var(--ew-border); border-radius: 10px; padding: 4px;
+    margin: 0 0 18px;
+  }
+  #ewelinkWorkspace .ew-nav-button {
+    display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px;
+    border: 1px solid transparent; border-radius: 7px; padding: 8px 4px; color: var(--ew-muted);
+    background: transparent; font-size: 0.92rem; font-weight: 600; cursor: pointer; overflow-wrap: anywhere;
+  }
+  #ewelinkWorkspace .ew-nav-button:hover { color: var(--ew-text); }
+  #ewelinkWorkspace .ew-nav-button[aria-current="page"] { color: var(--ew-accent); background: var(--ew-panel); border-color: var(--ew-border); }
+  #ewelinkWorkspace .ew-account-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #ewelinkWorkspace .ew-account-heading h2 { font-size: 1.16rem; font-weight: 700; }
+  #ewelinkWorkspace .ew-account { margin-bottom: 14px; }
+  #ewelinkWorkspace #cloudStatus { margin: 8px 0 0; color: var(--ew-muted); font-size: 0.87rem; overflow-wrap: anywhere; }
+  #ewelinkWorkspace .ew-section-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+  #ewelinkWorkspace .ew-panel { min-width: 0; background: var(--ew-panel); border: 1px solid var(--ew-border); border-radius: 12px; padding: 14px; }
+  #ewelinkWorkspace .ew-device-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+  #ewelinkWorkspace .ew-list-panel { padding: 10px; }
+  #ewelinkWorkspace .ew-list-heading { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 2px 2px 10px; }
+  #ewelinkWorkspace .ew-list-heading h3 { font-weight: 650; font-size: 1rem; }
+  #ewelinkWorkspace .ew-count { color: var(--ew-muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  #ewelinkWorkspace .ew-filter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
+  #ewelinkWorkspace .ew-filter label { font-size: 0.78rem; font-weight: 600; color: var(--ew-muted); margin-bottom: 3px; }
+  #ewelinkWorkspace .ew-device-list { display: grid; gap: 4px; overflow-y: auto; max-height: 260px; overscroll-behavior: contain; }
+  #ewelinkWorkspace .ew-device-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px;
+    text-align: left; width: 100%; border: 1px solid transparent; border-radius: 8px; background: transparent;
+    color: var(--ew-text); min-height: 55px; padding: 8px; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; }
+  #ewelinkWorkspace .ew-device-row:hover { background: var(--ew-inset); }
+  #ewelinkWorkspace .ew-device-row[aria-pressed="true"] { background: var(--ew-selected); border-color: var(--ew-accent); }
+  #ewelinkWorkspace .ew-device-row:focus-visible { outline-offset: -2px; }
+  #ewelinkWorkspace .ew-device-row-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 650; overflow-wrap: anywhere; line-height: 1.35; }
+  #ewelinkWorkspace .ew-device-row-room { display: block; color: var(--ew-muted); font-size: 0.77rem; margin-top: 3px; overflow-wrap: anywhere; }
+  #ewelinkWorkspace .ew-indicator { display: inline-flex; align-items: center; gap: 5px; color: var(--ew-muted); font-size: 0.75rem; white-space: nowrap; }
+  #ewelinkWorkspace .ew-indicator::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+  #ewelinkWorkspace .ew-indicator.is-online, #ewelinkWorkspace .ew-indicator.is-lan { color: var(--ew-success); }
+  #ewelinkWorkspace .ew-indicator.is-waiting { color: var(--ew-warning); }
+  #ewelinkWorkspace .ew-detail-heading { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--ew-border); }
+  #ewelinkWorkspace .ew-detail-heading h3 { font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; letter-spacing: -0.02em; }
+  #ewelinkWorkspace #cloudDeviceSummary { color: var(--ew-muted); font-size: 0.81rem; margin: 5px 0 8px; }
+  #ewelinkWorkspace .ew-detail-status { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  #ewelinkWorkspace #cloudImportHint { font-size: 0.78rem; color: var(--ew-muted); margin: 0; }
+  #ewelinkWorkspace #cloudDeviceHeading { scroll-margin-top: 12px; }
+  #ewelinkWorkspace .ew-back-to-list { display: none; }
+  #ewelinkWorkspace .ew-detail-section { border-bottom: 1px solid var(--ew-border); margin: 0 0 14px; padding-bottom: 14px; }
+  #ewelinkWorkspace .ew-detail-section h4, #ewelinkWorkspace #firmwareHeading { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+  #ewelinkWorkspace .ew-detail-section:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  #ewelinkWorkspace .ew-versions { margin: 0 0 12px; background: var(--ew-inset); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #ewelinkWorkspace .ew-versions dt { font-size: 0.76rem; font-weight: 550; color: var(--ew-muted); }
+  #ewelinkWorkspace .ew-versions dd { margin: 4px 0 0; font-weight: 640; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  #ewelinkWorkspace .ew-empty { min-height: 132px; padding: 22px 12px; text-align: center; color: var(--ew-muted); }
+  #ewelinkWorkspace .ew-empty h3 { font-size: 1rem; margin-bottom: 6px; }
+  #ewelinkWorkspace .ew-empty p { font-size: 0.86rem; margin: 0 0 12px; }
+  #ewelinkWorkspace .ew-network-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.85rem; margin: 0; }
+  #ewelinkWorkspace .ew-network-table th { text-align: left; padding: 9px 8px; color: var(--ew-muted); font-size: 0.78rem; font-weight: 600; border-bottom: 1px solid var(--ew-border); }
+  #ewelinkWorkspace .ew-network-table th:nth-child(1) { width: 39%; }
+  #ewelinkWorkspace .ew-network-table th:nth-child(2) { width: 18%; }
+  #ewelinkWorkspace .ew-network-table th:nth-child(3) { width: 20%; }
+  #ewelinkWorkspace .ew-network-table th:nth-child(4) { width: 23%; }
+  #ewelinkWorkspace .ew-network-table td { padding: 10px 8px; border-bottom: 1px solid var(--ew-border); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; color: var(--ew-text); }
+  #ewelinkWorkspace .ew-network-table td:first-child { font-weight: 600; }
+  #ewelinkWorkspace .ew-network-table td:nth-child(n+2) { color: var(--ew-muted); }
+  #ewelinkWorkspace .ew-network-table tr:last-child td { border-bottom: 0; }
+  #ewelinkWorkspace #accessorySettings { margin-top: 18px; }
+  #ewelinkWorkspace #accessorySettings > summary { min-height: 44px; padding: 9px 0; color: var(--ew-text); font-weight: 650; cursor: pointer; }
+  #ewelinkWorkspace .list-group-item { background: var(--ew-panel); color: var(--ew-text); border-color: var(--ew-border); padding: 10px; }
+  #ewelinkWorkspace #deviceTable { color: var(--ew-text); overflow-wrap: anywhere; }
+  #ewelinkWorkspace #deviceTable th, #ewelinkWorkspace #deviceTable td { border-color: var(--ew-border); color: inherit; }
+  #ewelinkWorkspace #deviceTable th { font-weight: 600; }
+  #ewelinkWorkspace .ew-help ul { margin-bottom: 18px; padding-left: 22px; }
+  #ewelinkWorkspace .ew-help h3 { font-size: 1.02rem; margin: 16px 0 6px; }
+  #ewelinkWorkspace .ew-help a { color: var(--ew-accent); overflow-wrap: anywhere; }
+  @media (min-width: 700px) {
+    #ewelinkWorkspace .ew-device-grid { grid-template-columns: minmax(210px, 0.9fr) minmax(320px, 1.4fr); }
+    #ewelinkWorkspace .ew-device-list { max-height: 470px; }
+    #ewelinkWorkspace .ew-list-panel { padding: 12px; }
+    #ewelinkWorkspace .ew-panel:not(.ew-list-panel) { padding: 18px; }
+  }
+  @media (max-width: 699px) {
+    #ewelinkWorkspace .ew-back-to-list { display: inline-flex; align-items: center; min-height: 44px; padding: 2px 0; }
+  }
+  @media (max-width: 460px) {
+    #ewelinkWorkspace .ew-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #ewelinkWorkspace .ew-filter { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    #ewelinkWorkspace .ew-network-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+    #ewelinkWorkspace .ew-network-table, #ewelinkWorkspace .ew-network-table tbody { display: block; }
+    #ewelinkWorkspace .ew-network-table tr { display: grid; grid-template-columns: minmax(0, 1fr); padding: 9px 0; border-bottom: 1px solid var(--ew-border); }
+    #ewelinkWorkspace .ew-network-table tr:last-child { border: 0; }
+    #ewelinkWorkspace .ew-network-table td { display: grid; grid-template-columns: 5.5rem minmax(0,1fr); padding: 3px 0; gap: 8px; border: 0; }
+    #ewelinkWorkspace .ew-network-table td::before { content: attr(data-label); font-size: 0.75rem; color: var(--ew-muted); font-weight: 500; }
+    #ewelinkWorkspace .ew-network-table td:first-child { grid-template-columns: 1fr; font-size: 0.98rem; padding-bottom: 5px; }
+    #ewelinkWorkspace .ew-network-table td:first-child::before { display: none; }
+    #ewelinkWorkspace .ew-network-table td[colspan] { grid-template-columns: 1fr; }
+    #ewelinkWorkspace #deviceTable { font-size: 0.85rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #ewelinkWorkspace .ew-device-row { transition: none; }
   }
 </style>
-<p class="text-center">
-  <img
-    src="https://user-images.githubusercontent.com/43026681/101325266-63126600-3863-11eb-9382-4a2924f0e540.png"
-    alt="homebridge-ewelink logo"
-    style="width: 60%;"
-  />
-</p>
-<div id="pageIntro" class="text-center" style="display: none;">
-  <p class="lead">Thank you for installing <strong>homebridge-ewelink</strong></p>
-  <p>
-    You will need to enter your eWeLink username and password on the next page
-  </p>
-  <button type="button" class="btn btn-primary" id="introContinue">
-    Continue &rarr;
-  </button>
-</div>
-<div
-  id="menuWrapper"
-  class="btn-group w-100 mb-0"
-  role="group"
-  aria-label="UI Menu"
-  style="display: none;"
->
-  <button type="button" class="btn btn-primary ml-0" id="menuSettings">
-    Settings
-  </button>
-  <button type="button" class="btn btn-primary" id="menuDevices">
-    My Devices
-  </button>
-  <button type="button" class="btn btn-primary mr-0" id="menuHome">
-    Support
-  </button>
-</div>
-<div
-  id="disabledBanner"
-  class="alert alert-secondary mb-0 mt-3"
-  role="alert"
-  style="display: none;"
->
-  Plugin is currently disabled
-  <button id="disabledEnable" type="button" class="btn btn-link p-0 m-0 float-right">
-    Enable
-  </button>
-</div>
-<div id="pageDevices" class="mt-4" style="display: none;">
-  <section id="cloudManagement" aria-labelledby="cloudManagementHeading" class="mb-4">
-    <div class="management-heading mb-2">
-      <h5 id="cloudManagementHeading" class="mb-0">eWeLink Account Devices</h5>
-      <button type="button" id="refreshCloudDevices" class="btn btn-primary m-0">Refresh Devices</button>
-    </div>
-    <p class="text-muted action-desc mb-3">Manage device names, rooms and firmware directly in your saved eWeLink account.</p>
-    <div id="cloudAccountScope" class="form-group" hidden>
-      <label for="cloudAccountSelect">eWeLink Configuration</label>
-      <select class="form-control" id="cloudAccountSelect" name="cloudAccount"></select>
-    </div>
-    <details id="cloudOnboarding" class="border-top border-bottom mb-3">
-      <summary>Add a New Device</summary>
-      <div class="pb-3">
-        <p class="mb-2">Pair supported devices without the eWeLink mobile app.</p>
-        <p class="text-muted action-desc mb-2">Load the account’s homes and the available pairing methods. New supported devices are imported after pairing.</p>
-        <button id="refreshAfterPairing" type="button" class="btn btn-outline-primary m-0">Load Pairing Options</button>
-        <details id="advancedRegistration" class="mt-3" hidden>
-          <summary>Device Pairing</summary>
-          <form id="registerDeviceForm" autocomplete="off">
-            <div class="form-group">
-              <label for="registrationKind">Device Type</label>
-              <select id="registrationKind" name="kind" class="form-control">
-                <option value="quick">Wi-Fi — Quick Pairing</option>
-                <option value="ble">Bluetooth — Wi-Fi Setup (Beta)</option>
-                <option value="ap">Wi-Fi — Compatible Mode (Device Hotspot)</option>
-                <option value="helper">Wi-Fi — Pair from a Separate Computer</option>
-                <option value="zigbee">Zigbee — Gateway Pairing</option>
-                <option value="gsm">GSM — QR Code</option>
-                <option value="wifi">Manual Cloud Registration</option>
-              </select>
+<style>
+  .pairing-hub {
+    --pairing-border: var(--ew-border, rgba(100, 116, 139, 0.28));
+    color: var(--ew-text, inherit);
+  }
+  .pairing-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .pairing-heading h2 {
+    font-size: 1.35rem;
+    font-weight: 650;
+    margin-bottom: 0.25rem;
+  }
+  .pairing-heading p, .pairing-help {
+    color: var(--ew-muted, inherit);
+    line-height: 1.55;
+    font-size: 0.92rem;
+    margin-bottom: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+  .pairing-heading p { margin-bottom: 0; }
+  .pairing-section {
+    padding: 1rem 0;
+    border-top: 1px solid var(--pairing-border);
+    margin: 0;
+    min-width: 0;
+  }
+  .pairing-section h3, .pairing-section legend {
+    font-size: 1.05rem;
+    font-weight: 650;
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+    float: none;
+    width: auto;
+  }
+  .pairing-method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .pairing-method {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    min-height: 64px;
+    border: 1px solid var(--pairing-border);
+    border-radius: 8px;
+    padding: 0.9rem 0.8rem;
+    margin: 0;
+    background: var(--ew-panel, transparent);
+    color: var(--ew-text, inherit);
+    cursor: pointer;
+  }
+  .pairing-method input {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 1rem;
+    margin-top: 0.25rem;
+    accent-color: var(--ew-accent, #006fc9);
+  }
+  .pairing-method > span {
+    display: block;
+    min-width: 0;
+  }
+  .pairing-method strong {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .pairing-method strong small {
+    color: var(--ew-muted, inherit);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+  .pairing-method > span > span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--ew-muted, inherit);
+    overflow-wrap: anywhere;
+  }
+  .pairing-method:has(input:checked) {
+    border-color: var(--ew-accent, #006fc9);
+    background: var(--ew-selected, rgba(0, 111, 201, 0.08));
+  }
+  .pairing-method:has(input:focus-visible) {
+    outline: 2px solid var(--ew-accent, #006fc9);
+    outline-offset: 2px;
+  }
+  .pairing-method:has(input:disabled) {
+    opacity: 0.65;
+    cursor: default;
+  }
+  .pairing-secondary {
+    margin-top: 0.7rem;
+  }
+  .pairing-secondary summary {
+    color: var(--ew-muted, inherit);
+  }
+  .pairing-instruction, .pairing-message {
+    border-radius: 7px;
+    border: 1px solid var(--pairing-border);
+    background: var(--ew-inset, rgba(100, 116, 139, 0.08));
+    color: var(--ew-text, inherit);
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .pairing-subheading {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0.9rem 0 0.5rem;
+  }
+  .pairing-instruction strong { font-weight: 600; }
+  .pairing-instruction p {
+    margin: 0.3rem 0 0;
+    color: var(--ew-muted, inherit);
+  }
+  .pairing-message {
+    margin-top: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+  .pairing-message:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .pairing-message.text-danger { border-color: var(--ew-danger, #bb2038); }
+  .pairing-message.text-success { border-color: var(--ew-success, #198754); }
+  .pairing-hub [hidden] { display: none !important; }
+  .pairing-hub code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #pairingDetectBlock .form-group { margin-top: 0.8rem; }
+  .pairing-hub .management-actions { align-items: stretch; }
+  @media (max-width: 480px) {
+    .pairing-hub .pairing-method-grid { grid-template-columns: 1fr; }
+    .pairing-hub .management-actions > .btn { width: 100%; }
+  }
+</style>
+
+<div id="ewelinkWorkspace" lang="zh-CN">
+  <header class="ew-header">
+    <h2 class="ew-title"><span translate="no">eWeLink</span> 易微联</h2>
+    <button type="button" id="menuHome" class="ew-help-link" aria-controls="pageSupport">使用帮助</button>
+  </header>
+  <div id="pageIntro" class="ew-panel" style="display: none;">
+    <h2 class="ew-section-title">连接易微联账号</h2>
+    <p class="text-muted mb-3">首次使用，请填写易微联账号与密码并保存。连接成功后即可添加和管理设备。</p>
+    <button type="button" class="btn btn-primary m-0" id="introContinue">设置账号</button>
+  </div>
+  <nav id="menuWrapper" class="ew-nav" aria-label="易微联功能导航" style="display: none;">
+    <button type="button" class="ew-nav-button" id="menuDevices" aria-controls="pageDevices">设备管理</button>
+    <button type="button" class="ew-nav-button" id="menuPairing" aria-controls="cloudOnboarding">添加设备</button>
+    <button type="button" class="ew-nav-button" id="menuNetwork" aria-controls="pageNetwork">连接信息</button>
+    <button type="button" class="ew-nav-button" id="menuSettings" aria-controls="pageSettingsIntro">插件设置</button>
+  </nav>
+  <div id="disabledBanner" class="alert alert-secondary mb-3" role="alert" style="display: none;">
+    插件当前已停用。
+    <button id="disabledEnable" type="button" class="btn btn-link m-0">启用插件</button>
+  </div>
+  <div id="pageSettingsIntro" class="ew-panel mb-3" style="display: none;">
+    <h2 class="ew-section-title">插件设置</h2>
+    <p class="text-muted mb-0">在下方设置账号、连接方式及高级设备参数。更改后使用 Homebridge 的保存按钮应用配置。</p>
+  </div>
+  <div id="pageDevices" style="display: none;">
+    <section id="cloudManagement" aria-labelledby="cloudManagementHeading">
+      <div class="ew-account">
+        <div class="ew-account-heading">
+          <h2 id="cloudManagementHeading">我的设备</h2>
+          <button type="button" id="refreshCloudDevices" class="btn btn-outline-primary m-0">刷新设备</button>
+        </div>
+        <div id="cloudAccountScope" class="form-group mt-2 mb-2" hidden>
+          <label for="cloudAccountSelect">易微联账号</label>
+          <select class="form-control" id="cloudAccountSelect" name="cloudAccount"></select>
+        </div>
+        <p id="cloudStatus" role="status" aria-live="polite">正在连接易微联账号…</p>
+      </div>
+    <section id="cloudOnboarding" class="pairing-hub" aria-labelledby="pairingHeading" hidden>
+      <div class="pairing-heading">
+        <div>
+          <h2 id="pairingHeading">添加新设备</h2>
+          <p>选择设备支持的配网方式，连接后即可导入 Homebridge。</p>
+        </div>
+        <button id="refreshAfterPairing" type="button" class="btn btn-outline-primary m-0">刷新账户信息</button>
+      </div>
+      <p id="pairingLoadStatus" role="status" aria-live="polite" class="pairing-message">正在获取易微联账户信息…</p>
+      <div id="advancedRegistration" hidden>
+        <form id="registerDeviceForm" autocomplete="off">
+          <fieldset class="pairing-section pairing-methods">
+            <legend>1. 选择配对方式</legend>
+            <p class="pairing-help">根据设备说明书或配对指示灯选择。不同设备支持的方式不同。</p>
+            <select id="registrationKind" name="kind" hidden aria-hidden="true" tabindex="-1">
+              <option value="">选择配对方式</option>
+              <option value="ble">蓝牙配网</option>
+              <option value="quick">Wi-Fi 快速配对</option>
+              <option value="ap">Wi-Fi 热点配对</option>
+              <option value="zigbee">Zigbee 子设备</option>
+              <option value="helper">电脑辅助配网</option>
+              <option value="gsm">GSM 二维码</option>
+              <option value="wifi">手动注册</option>
+            </select>
+            <div class="pairing-method-grid">
+              <label class="pairing-method">
+                <input type="radio" name="pairingChoice" value="ble">
+                <span><strong>蓝牙配网 <small>测试版</small></strong><span>支持 BLE 配网的插座，如 WHDZ04</span></span>
+              </label>
+              <label class="pairing-method">
+                <input type="radio" name="pairingChoice" value="quick">
+                <span><strong>Wi-Fi 快速配对</strong><span>设备支持快速广播配对，无临时热点</span></span>
+              </label>
+              <label class="pairing-method">
+                <input type="radio" name="pairingChoice" value="ap">
+                <span><strong>Wi-Fi 热点配对</strong><span>设备发出 ITEAD 临时无线网络</span></span>
+              </label>
+              <label class="pairing-method">
+                <input type="radio" name="pairingChoice" value="zigbee">
+                <span><strong>Zigbee 子设备</strong><span>使用已关联的兼容 Zigbee 网关</span></span>
+              </label>
             </div>
-            <div id="nativeWifiPairing" hidden>
-              <p id="quickPairingHint" class="action-desc mb-2">Put just the target device in Quick Pairing mode. Use your 2.4 GHz router’s BSSID and a Homebridge network interface on the same LAN. The router must forward pairing broadcasts to Wi-Fi. Use a trusted local network.</p>
-              <p id="apPairingHint" class="action-desc mb-2" hidden>Put the device in Compatible Pairing mode until its ITEAD hotspot appears. Connect a separate Wi-Fi adapter on the Homebridge host to the hotspot (default password 12345678), keeping its usual LAN connection online.</p>
-              <p id="blePairingHint" class="action-desc mb-2" hidden>Put the device in Bluetooth pairing mode near the Homebridge host or configured Bluetooth radio companion. An enabled Linux Bluetooth adapter with BlueZ access is required. This beta supports the eWeLink WHDZ04 metering plug (LN-882-MPS, UIID 182).</p>
+            <details id="advancedPairingModes" class="pairing-secondary">
+              <summary>其他配对方式</summary>
+              <div class="pairing-method-grid">
+                <label class="pairing-method">
+                  <input type="radio" name="pairingChoice" value="helper">
+                  <span><strong>电脑辅助配网</strong><span>Homebridge 主机无法连接设备热点时使用</span></span>
+                </label>
+                <label class="pairing-method">
+                  <input type="radio" name="pairingChoice" value="gsm">
+                  <span><strong>GSM 二维码</strong><span>使用设备二维码或 GSM 标识</span></span>
+                </label>
+                <label class="pairing-method">
+                  <input type="radio" name="pairingChoice" value="wifi">
+                  <span><strong>手动注册到云端</strong><span>已拥有设备 ID、芯片 ID 和校验摘要</span></span>
+                </label>
+              </div>
+            </details>
+          </fieldset>
+          <div id="nativeWifiPairing" class="pairing-section" hidden>
+            <h3>2. 准备并发现设备</h3>
+            <div class="pairing-instruction">
+              <div id="quickPairingHint" hidden>
+                <strong>让目标设备进入快速配对模式</strong>
+                <p>请仅将目标设备进入配对状态，使用 2.4 GHz Wi-Fi。Homebridge 主机需要与路由器在同一局域网，路由器需允许配对广播。请在可信网络中进行。</p>
+              </div>
+              <div id="apPairingHint" hidden>
+                <strong>让设备进入热点配对模式</strong>
+                <p>等待出现 ITEAD 临时热点，用 Homebridge 主机的另一块无线网卡连接热点（默认密码 12345678），保持主机原有网络连接。</p>
+              </div>
+              <div id="blePairingHint" hidden>
+                <strong>让插座进入蓝牙配对模式</strong>
+                <p>设备应靠近 Homebridge 主机或已配置的蓝牙中继电脑。蓝牙主机需开机，且 Linux BlueZ 蓝牙服务可用。这个测试版支持 WHDZ04（LN-882-MPS，UIID 182）。</p>
+              </div>
+            </div>
+            <div id="pairingWifiFields" hidden>
+              <h4 class="pairing-subheading">家庭网络信息</h4>
+              <p class="pairing-help">填写设备要连接的家庭 Wi-Fi，而不是易微联账号密码。</p>
+              <div class="form-group">
+                <label for="pairingSsid">家庭 Wi-Fi 名称（2.4 GHz）</label>
+                <input id="pairingSsid" name="wifiSsid" class="form-control" type="text" maxlength="32" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="例如 HomeWiFi…">
+              </div>
+              <div class="form-group">
+                <label for="pairingPassword">家庭 Wi-Fi 密码</label>
+                <input id="pairingPassword" name="wifiPassword" class="form-control" type="password" maxlength="64" autocomplete="new-password" aria-describedby="pairingPasswordHint">
+                <small id="pairingPasswordHint" class="form-text text-muted">开放式网络可留空。</small>
+              </div>
+              <div id="quickPairingFields" class="management-fields" hidden>
+                <div class="form-group">
+                  <label for="pairingBssid">路由器 2.4 GHz BSSID（MAC 地址）</label>
+                  <input id="pairingBssid" name="bssid" class="form-control" type="text" maxlength="17" placeholder="00:11:22:33:44:55" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="pairingBssidHint">
+                  <small id="pairingBssidHint" class="form-text text-muted">在路由器或 Wi-Fi 网络详情中查找。</small>
+                </div>
+                <div class="form-group">
+                  <label for="pairingInterface">Homebridge 网络接口</label>
+                  <select id="pairingInterface" name="networkInterface" class="form-control"></select>
+                </div>
+              </div>
+              <p id="pairingNetworkMissing" class="pairing-message" hidden>未找到可用的 Homebridge 网络接口，请检查主机网络后刷新账户信息。</p>
+            </div>
+            <div id="pairingDetectBlock">
+              <div class="management-actions">
+                <button id="detectPairingDevice" type="button" class="btn btn-primary m-0">发现设备</button>
+                <button id="checkPairingStatus" type="button" class="btn btn-outline-primary m-0" hidden>检查连接状态</button>
+              </div>
+              <p id="pairingStatus" role="status" aria-live="polite" tabindex="-1" class="pairing-message management-value"></p>
               <div id="bleDeviceField" class="form-group" hidden>
-                <label for="bleDeviceSelect">Detected Bluetooth Device</label>
-                <select id="bleDeviceSelect" class="form-control"></select>
-              </div>
-              <div class="form-group">
-                <label for="pairingSsid">2.4 GHz Wi-Fi Network (SSID)</label>
-                <input id="pairingSsid" class="form-control" type="text" maxlength="32" spellcheck="false" autocapitalize="off" autocomplete="off">
-              </div>
-              <div class="form-group">
-                <label for="pairingPassword">Wi-Fi Password</label>
-                <input id="pairingPassword" class="form-control" type="password" maxlength="64" autocomplete="new-password">
-              </div>
-              <div id="quickPairingFields" class="management-fields">
-                <div class="form-group">
-                  <label for="pairingBssid">Router BSSID (2.4 GHz MAC)</label>
-                  <input id="pairingBssid" class="form-control" type="text" maxlength="17" placeholder="00:11:22:33:44:55" spellcheck="false" autocapitalize="off">
-                </div>
-                <div class="form-group">
-                  <label for="pairingInterface">Homebridge Network Interface</label>
-                  <select id="pairingInterface" class="form-control"></select>
-                </div>
-              </div>
-              <div class="management-actions mb-2">
-                <button id="detectPairingDevice" type="button" class="btn btn-outline-primary m-0">Detect Device</button>
-                <button id="checkPairingStatus" type="button" class="btn btn-outline-primary m-0" hidden>Check Connection</button>
-              </div>
-              <p id="pairingStatus" role="status" aria-live="polite" class="management-value action-desc mb-3"></p>
-            </div>
-            <div id="helperPairing" hidden>
-              <p class="action-desc mb-2">Use a Wi-Fi-capable computer with Node.js 22 or newer if Homebridge cannot connect to the device’s temporary hotspot.</p>
-              <button id="downloadPairingHelper" type="button" class="btn btn-outline-primary m-0 mb-3">Download Pairing Helper</button>
-              <ol class="action-desc pl-4">
-                <li>Connect the computer to the device’s ITEAD hotspot and run <code>node ewelink-wifi-pairing.mjs inspect</code>. Save the registration JSON.</li>
-                <li>Reconnect to your regular network. Paste the inspected device information below and register it to your account.</li>
-                <li>After registration, reconnect to the same device’s hotspot (enter pairing mode again if needed) and run <code>node ewelink-wifi-pairing.mjs provision</code>.</li>
-              </ol>
-              <p id="helperRegion" class="action-desc management-value mb-2"></p>
-              <div class="form-group">
-                <label for="pairingTransfer">Device Registration Information</label>
-                <textarea id="pairingTransfer" class="form-control" rows="3" spellcheck="false" autocomplete="off"></textarea>
+                <label for="bleDeviceSelect">从已发现的蓝牙设备中选择</label>
+                <select id="bleDeviceSelect" name="bluetoothDevice" class="form-control"></select>
               </div>
             </div>
-            <div id="zigbeePairing" hidden>
-              <p class="action-desc mb-2">Select a gateway with a local pairing interface. Put the Zigbee device in pairing mode close to that gateway.</p>
-              <div class="form-group">
-                <label for="pairingGateway">Zigbee Gateway</label>
-                <select id="pairingGateway" class="form-control"></select>
-              </div>
-              <div class="form-group" id="gatewayPairingMethodField" hidden>
-                <label for="pairingGatewayMethod">Pairing Method</label>
-                <select id="pairingGatewayMethod" class="form-control"></select>
-              </div>
-              <p id="gatewayPairingHint" class="action-desc text-muted management-value mb-2"></p>
-              <div class="management-actions mb-2">
-                <button id="prepareGatewayPairing" type="button" class="btn btn-outline-primary m-0">Start Pairing Session</button>
-                <a id="openGatewayPairing" class="btn btn-primary m-0" href="#" target="_blank" rel="noopener noreferrer" hidden>Open Gateway Pairing</a>
-                <button id="authorizeGatewayPairing" type="button" class="btn btn-primary m-0" hidden>Request Gateway Authorization</button>
-                <button id="checkGatewayPairing" type="button" class="btn btn-outline-primary m-0" hidden>Check for New Devices</button>
-                <button id="cancelGatewayPairing" type="button" class="btn btn-outline-secondary m-0" hidden>Finish Session</button>
-              </div>
-              <p id="gatewayPairingStatus" role="status" aria-live="polite" class="management-value action-desc mb-2"></p>
+          </div>
+          <div id="zigbeePairing" class="pairing-section" hidden>
+            <h3>2. 选择网关并发现子设备</h3>
+            <div class="pairing-instruction">
+              <p>选择具有本地配对接口的网关，让目标 Zigbee 设备靠近网关并进入配对状态。</p>
             </div>
-            <div id="pairingDestination">
             <div class="form-group">
-              <label for="registrationName">Device Name</label>
-              <input id="registrationName" name="name" class="form-control" type="text" maxlength="160" required>
+              <label for="pairingGateway">Zigbee 网关</label>
+              <select id="pairingGateway" name="gateway" class="form-control"></select>
+            </div>
+            <div class="form-group" id="gatewayPairingMethodField" hidden>
+              <label for="pairingGatewayMethod">网关配对方式</label>
+              <select id="pairingGatewayMethod" name="gatewayMethod" class="form-control"></select>
+            </div>
+            <p id="gatewayPairingHint" class="pairing-message management-value"></p>
+            <div class="management-actions mb-2">
+              <button id="prepareGatewayPairing" type="button" class="btn btn-primary m-0">开始配对</button>
+              <a id="openGatewayPairing" class="btn btn-primary m-0" href="#" target="_blank" rel="noopener noreferrer" hidden>打开网关配对页面</a>
+              <button id="authorizeGatewayPairing" type="button" class="btn btn-primary m-0" hidden>授权网关配对</button>
+              <button id="checkGatewayPairing" type="button" class="btn btn-outline-primary m-0" hidden>查找已配对的设备</button>
+              <button id="cancelGatewayPairing" type="button" class="btn btn-outline-secondary m-0" hidden>结束配对会话</button>
+            </div>
+            <p id="gatewayPairingStatus" role="status" aria-live="polite" class="pairing-message management-value"></p>
+          </div>
+          <div id="helperPairing" class="pairing-section" hidden>
+            <h3>2. 获取设备注册信息</h3>
+            <p class="pairing-help">使用安装了 Node.js 22 或更新版本、且支持 Wi-Fi 的电脑。</p>
+            <button id="downloadPairingHelper" type="button" class="btn btn-outline-primary m-0 mb-3">下载配网助手</button>
+            <ol class="pairing-help pl-4">
+              <li>电脑连接设备的 ITEAD 热点，执行 <code>node ewelink-wifi-pairing.mjs inspect</code>，保存注册 JSON。</li>
+              <li>切回正常网络，将 JSON 粘贴到下方并完成注册。</li>
+              <li>注册后再次连接同一设备热点，执行 <code>node ewelink-wifi-pairing.mjs provision</code>，完成 Wi-Fi 配置。</li>
+            </ol>
+            <p id="helperRegion" class="pairing-help management-value mb-2"></p>
+            <div class="form-group">
+              <label for="pairingTransfer">设备注册信息（JSON）</label>
+              <textarea id="pairingTransfer" name="pairingTransfer" class="form-control" rows="4" spellcheck="false" autocomplete="off"></textarea>
+            </div>
+          </div>
+          <div id="wifiRegistrationFields" class="pairing-section" hidden>
+            <h3>2. 输入设备注册信息</h3>
+            <p class="pairing-help">用于手动注册已经获取身份信息的设备。此方式需要完整的设备 ID、芯片 ID 和校验摘要。</p>
+            <div class="management-fields">
+              <div class="form-group">
+                <label for="registrationId">设备 ID</label>
+                <input id="registrationId" name="deviceId" class="form-control" type="text" maxlength="128" spellcheck="false" autocapitalize="off" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="registrationChip">芯片 ID</label>
+                <input id="registrationChip" name="chipId" class="form-control" type="text" maxlength="128" spellcheck="false" autocapitalize="off" autocomplete="off">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="registrationDigest">配网校验摘要</label>
+              <input id="registrationDigest" name="digest" class="form-control" type="text" maxlength="64" pattern="[0-9a-fA-F]{64}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="registrationDigestHint">
+              <small id="registrationDigestHint" class="form-text text-muted">64 位十六进制字符，将设备 ID 与设备 API 密钥拼接后计算 SHA-256。</small>
+            </div>
+          </div>
+          <div id="gsmRegistrationFields" class="pairing-section" hidden>
+            <h3>2. 输入二维码信息</h3>
+            <div class="form-group">
+              <label for="registrationQr">GSM 二维码内容</label>
+              <input id="registrationQr" name="qrCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="registrationQrHint">
+              <small id="registrationQrHint" class="form-text text-muted">粘贴扫描得到的二维码网址或 GSM 标识。</small>
+            </div>
+          </div>
+          <div id="pairingDestination" class="pairing-section" hidden>
+            <h3>3. 确认设备信息</h3>
+            <p id="pairingSelectedTarget" class="pairing-message" hidden></p>
+            <div class="form-group">
+              <label for="registrationName">设备名称</label>
+              <input id="registrationName" name="name" class="form-control" type="text" maxlength="160" placeholder="例如 客厅插座…" required>
             </div>
             <div class="management-fields">
               <div class="form-group">
-                <label for="registrationFamily">Home</label>
+                <label for="registrationFamily">家庭</label>
                 <select id="registrationFamily" name="familyId" class="form-control" required></select>
               </div>
               <div class="form-group">
-                <label for="registrationRoom">Room (Optional)</label>
+                <label for="registrationRoom">房间（可选）</label>
                 <select id="registrationRoom" name="roomId" class="form-control"></select>
               </div>
             </div>
+            <div class="management-actions">
+              <button id="registerDevice" type="submit" class="btn btn-primary m-0">添加设备</button>
+              <button id="openPairedDevice" type="button" class="btn btn-outline-primary m-0" hidden>查看设备列表</button>
             </div>
-            <div id="wifiRegistrationFields">
-              <div class="management-fields">
-                <div class="form-group">
-                  <label for="registrationId">Device ID</label>
-                  <input id="registrationId" name="deviceId" class="form-control" type="text" maxlength="128" spellcheck="false" autocapitalize="off">
-                </div>
-                <div class="form-group">
-                  <label for="registrationChip">Chip ID</label>
-                  <input id="registrationChip" name="chipId" class="form-control" type="text" maxlength="128" spellcheck="false" autocapitalize="off">
-                </div>
+            <p id="registrationStatus" role="status" aria-live="polite" tabindex="-1" class="pairing-message management-value"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+      <div id="cloudDeviceWorkspace" class="ew-device-grid">
+        <section class="ew-panel ew-list-panel" aria-labelledby="cloudListHeading">
+          <div class="ew-list-heading">
+            <h3 id="cloudListHeading">账号设备</h3>
+            <span id="cloudDeviceCount" class="ew-count" role="status" aria-live="polite">尚未加载</span>
+          </div>
+          <div class="ew-filter">
+            <div>
+              <label for="cloudDeviceSearch">搜索设备</label>
+              <input id="cloudDeviceSearch" name="deviceSearch" class="form-control" type="search" placeholder="名称、房间或 ID…" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="cloudDeviceFilter">连接状态</label>
+              <select id="cloudDeviceFilter" name="connectionFilter" class="form-control">
+                <option value="all">全部设备</option>
+                <option value="cloud">云端在线</option>
+                <option value="lan">仅局域网在线</option>
+                <option value="offline">离线</option>
+              </select>
+            </div>
+          </div>
+          <select id="cloudDeviceSelect" name="cloudDevice" aria-label="账号设备" hidden></select>
+          <div id="cloudDeviceList" class="ew-device-list" role="group" aria-label="筛选后的设备"></div>
+          <p id="cloudDeviceListEmpty" class="ew-caption text-muted mb-0 mt-2" role="status">等待账号设备列表。</p>
+        </section>
+        <div id="cloudDeviceEmpty" class="ew-panel ew-empty" hidden>
+          <h3>暂无可管理设备</h3>
+          <p id="cloudDeviceEmptyText">加载账号设备后，在列表中选择要管理的设备。</p>
+          <button id="openPairingFromEmpty" type="button" class="btn btn-outline-primary m-0">添加新设备</button>
+        </div>
+        <section id="cloudDeviceEditor" class="ew-panel" aria-labelledby="cloudDeviceHeading" hidden>
+          <header class="ew-detail-heading">
+            <button id="backToDeviceList" class="ew-help-link ew-back-to-list" type="button">返回设备列表</button>
+            <h3 id="cloudDeviceHeading" tabindex="-1"></h3>
+            <p id="cloudDeviceSummary" class="management-value"></p>
+            <div class="ew-detail-status">
+              <span id="cloudConnectionStatus" class="ew-indicator"></span>
+              <p id="cloudImportHint" class="management-value"></p>
+            </div>
+          </header>
+          <form id="editCloudDeviceForm" class="ew-detail-section" autocomplete="off">
+            <h4>名称与房间</h4>
+            <div class="management-fields">
+              <div class="form-group">
+                <label for="cloudDeviceName">设备名称</label>
+                <input type="text" id="cloudDeviceName" name="name" maxlength="160" class="form-control" required autocomplete="off">
               </div>
               <div class="form-group">
-                <label for="registrationDigest">Provisioning Digest</label>
-                <input id="registrationDigest" name="digest" class="form-control" type="text" maxlength="64" pattern="[0-9a-fA-F]{64}" spellcheck="false" autocapitalize="off" aria-describedby="registrationDigestHint">
-                <small id="registrationDigestHint" class="form-text text-muted">64 hexadecimal characters, SHA-256 of the device ID followed by the device’s API key.</small>
+                <label for="cloudDeviceRoom">所属房间</label>
+                <select id="cloudDeviceRoom" name="roomId" class="form-control"></select>
               </div>
             </div>
-            <div id="gsmRegistrationFields" class="form-group" hidden>
-              <label for="registrationQr">GSM QR Code Value</label>
-              <input id="registrationQr" name="qrCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" aria-describedby="registrationQrHint">
-              <small id="registrationQrHint" class="form-text text-muted">Paste the scanned QR code URL or GSM identifier.</small>
+            <div class="management-actions">
+              <button id="saveCloudMetadata" type="submit" class="btn btn-primary m-0" disabled>保存名称与房间</button>
+              <button id="discardCloudMetadata" type="button" class="btn btn-outline-secondary m-0" disabled>撤销更改</button>
             </div>
-            <button id="registerDevice" type="submit" class="btn btn-primary m-0">Pair Device</button>
-            <p id="registrationStatus" role="status" aria-live="polite" class="action-desc management-value mt-2 mb-0"></p>
+            <small id="cloudEditHint" class="form-text text-muted">名称与房间保存到易微联账号。</small>
+            <p id="cloudEditStatus" role="status" aria-live="polite" class="action-desc management-value mt-2 mb-0"></p>
           </form>
-        </details>
+          <section class="ew-detail-section" aria-labelledby="firmwareHeading">
+            <h4 id="firmwareHeading">固件升级</h4>
+            <dl class="ew-versions">
+              <div>
+                <dt>当前版本</dt>
+                <dd id="cloudFirmwareCurrent">未知</dd>
+              </div>
+              <div>
+                <dt>最新版本</dt>
+                <dd id="cloudFirmwareLatest">未检查</dd>
+              </div>
+            </dl>
+            <div class="management-actions">
+              <button id="checkCloudFirmware" type="button" class="btn btn-outline-primary m-0">检查更新</button>
+              <button id="reviewCloudFirmware" type="button" class="btn btn-primary m-0" hidden>确认升级信息</button>
+            </div>
+            <div id="firmwareConfirmation" class="alert alert-warning mt-3" hidden>
+              <p id="firmwareConfirmationText" class="management-value mb-2"></p>
+              <p class="mb-2">升级期间请保持设备供电并连接网络。</p>
+              <div class="management-actions">
+                <button type="button" id="confirmCloudFirmware" class="btn btn-primary m-0">开始升级</button>
+                <button type="button" id="cancelCloudFirmware" class="btn btn-outline-secondary m-0">取消</button>
+              </div>
+            </div>
+            <p id="cloudFirmwareStatus" class="action-desc management-value mt-2 mb-0" role="status" aria-live="polite"></p>
+          </section>
+        </section>
+      </div>
+    </section>
+  </div>
+  <section id="pageNetwork" style="display: none;" aria-labelledby="networkHeading">
+    <div class="ew-account-heading mb-2">
+      <h2 id="networkHeading" class="ew-section-title">设备 ID 与网络信息</h2>
+      <button type="button" class="btn btn-outline-primary m-0" id="refreshNetwork">刷新连接信息</button>
+    </div>
+    <p class="text-muted ew-caption mb-3">显示已发现或配置的设备及最近记录的地址。横线表示暂无地址信息。</p>
+    <div id="networkStatus" class="ew-caption text-muted mb-2" role="status" aria-live="polite"></div>
+    <div class="ew-panel">
+      <table class="ew-network-table" aria-label="设备标识与网络地址">
+        <thead><tr><th scope="col">设备名称</th><th scope="col">易微联 ID</th><th scope="col">IP 地址</th><th scope="col">MAC 地址</th></tr></thead>
+        <tbody id="networkDevices"></tbody>
+      </table>
+    </div>
+    <details id="accessorySettings" class="ew-panel">
+      <summary>高级配件设置</summary>
+      <div id="deviceInfo">
+        <p class="text-muted ew-caption mb-3">管理 Homebridge 配件的自定义配置及 HomeKit 显示。操作会修改插件设置，使用 Homebridge 的保存按钮应用。</p>
+        <div class="form-group">
+          <label for="deviceSelect">选择已导入配件</label>
+          <select id="deviceSelect" class="form-control" name="accessory"></select>
+        </div>
+        <ul class="list-group mb-3" id="configActionList" style="display: none;">
+          <li class="list-group-item">
+            <div class="management-heading">
+              <div>
+                <strong id="deviceConfigTitle">添加此配件配置</strong>
+                <div id="deviceConfigText" class="text-muted action-desc">为配件添加自定义设置。</div>
+              </div>
+              <button type="button" class="btn btn-outline-primary m-0" id="deviceConfigBtn" aria-label="添加此配件配置">添加配置</button>
+            </div>
+          </li>
+          <li class="list-group-item">
+            <div class="management-heading">
+              <div>
+                <strong id="hideDeviceTitle">从 HomeKit 隐藏此配件</strong>
+                <div id="hideDeviceText" class="text-muted action-desc">隐藏此配件在 HomeKit 中的显示。</div>
+              </div>
+              <button type="button" class="btn btn-outline-primary m-0" id="hideDeviceBtn" aria-label="隐藏此配件">隐藏</button>
+            </div>
+          </li>
+          <li class="list-group-item">
+            <div class="management-heading">
+              <div>
+                <strong>批量添加配件配置</strong>
+                <div class="text-muted action-desc">为尚未自定义配置的设备建立配置项。</div>
+              </div>
+              <button type="button" class="btn btn-outline-secondary m-0" id="addAllBtn">批量添加</button>
+            </div>
+          </li>
+          <li class="list-group-item">
+            <div class="management-heading">
+              <div>
+                <strong>清除设备自定义配置</strong>
+                <div class="text-muted action-desc" id="removeAllText">移除设备专项配置项。设备仍保留在易微联账号中。</div>
+              </div>
+              <button type="button" class="btn btn-outline-secondary m-0" id="removeAllBtn">清除全部配置</button>
+            </div>
+          </li>
+        </ul>
+        <table class="table table-sm w-100" id="deviceTable" style="display: none;" aria-label="当前配件详情">
+          <thead><tr><th scope="col">配件名称</th><th scope="col" id="displayName"></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">云端连接</th><td id="reachableWAN"></td></tr>
+            <tr><th scope="row">局域网连接</th><td id="reachableLAN"></td></tr>
+            <tr><th scope="row">局域网 IP</th><td id="lanIP"></td></tr>
+            <tr><th scope="row">Homebridge ID</th><td id="hbDeviceId"></td></tr>
+            <tr><th scope="row">易微联 ID</th><td id="eweDeviceId"></td></tr>
+            <tr><th scope="row">品牌</th><td id="eweBrandName"></td></tr>
+            <tr><th scope="row">型号 (UIID)</th><td id="eweModel"></td></tr>
+            <tr><th scope="row">固件版本</th><td id="eweFirmware"></td></tr>
+            <tr><th scope="row">MAC 地址</th><td id="eweMacAddress"></td></tr>
+            <tr><th scope="row">共享设备</th><td id="eweShared"></td></tr>
+          </tbody>
+        </table>
       </div>
     </details>
-    <p id="cloudStatus" role="status" aria-live="polite" class="management-value mb-3">Refresh Devices to load your account inventory.</p>
-    <div id="cloudDeviceEditor" hidden>
-      <div class="form-group">
-        <label for="cloudDeviceSelect">Account Device</label>
-        <select class="form-control" id="cloudDeviceSelect" name="cloudDevice"></select>
-        <small id="cloudDeviceSummary" class="form-text text-muted management-value"></small>
-      </div>
-      <form id="editCloudDeviceForm" class="mb-3" autocomplete="off">
-        <div class="management-fields">
-          <div class="form-group">
-            <label for="cloudDeviceName">Device Name</label>
-            <input type="text" id="cloudDeviceName" name="name" maxlength="160" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label for="cloudDeviceRoom">Room</label>
-            <select id="cloudDeviceRoom" name="roomId" class="form-control"></select>
-          </div>
-        </div>
-        <button id="saveCloudMetadata" type="submit" class="btn btn-primary m-0" disabled>Save Name &amp; Room</button>
-        <small id="cloudEditHint" class="form-text text-muted">Changes are applied immediately in eWeLink.</small>
-        <p id="cloudEditStatus" role="status" aria-live="polite" class="action-desc management-value mt-2 mb-0"></p>
-      </form>
-      <section class="border-top pt-3 mb-3" aria-labelledby="firmwareHeading">
-        <h6 id="firmwareHeading">Firmware</h6>
-        <dl class="management-fields mb-2">
-          <div>
-            <dt>Installed Version</dt>
-            <dd id="cloudFirmwareCurrent" class="management-value mb-1">Unknown</dd>
-          </div>
-          <div>
-            <dt>Latest Available</dt>
-            <dd id="cloudFirmwareLatest" class="management-value mb-1">Not checked</dd>
-          </div>
-        </dl>
-        <div class="management-actions">
-          <button id="checkCloudFirmware" type="button" class="btn btn-outline-primary m-0">Check for Update</button>
-          <button id="reviewCloudFirmware" type="button" class="btn btn-primary m-0" hidden>Review Upgrade</button>
-        </div>
-        <div id="firmwareConfirmation" class="alert alert-warning mt-3" hidden>
-          <p id="firmwareConfirmationText" class="management-value mb-2"></p>
-          <p class="mb-2">Keep the device powered and connected throughout the upgrade.</p>
-          <div class="management-actions">
-            <button type="button" id="confirmCloudFirmware" class="btn btn-primary m-0">Start Upgrade</button>
-            <button type="button" id="cancelCloudFirmware" class="btn btn-outline-secondary m-0">Cancel</button>
-          </div>
-        </div>
-        <p id="cloudFirmwareStatus" class="action-desc management-value mt-2 mb-0" role="status" aria-live="polite"></p>
-      </section>
-      <p id="cloudImportHint" class="text-muted action-desc mb-0"></p>
+  </section>
+  <section id="pageSupport" class="ew-help" style="display: none;" aria-labelledby="helpHeading">
+    <div class="ew-panel">
+      <h2 id="helpHeading" class="ew-section-title">使用帮助</h2>
+      <h3>开始使用</h3>
+      <ul>
+        <li>在插件设置中连接易微联账号。</li>
+        <li>在「添加设备」中按实际配对方式连接设备。</li>
+        <li>在「设备管理」中修改名称、房间及检查固件更新。</li>
+      </ul>
+      <h3>配网与网络</h3>
+      <ul>
+        <li>Wi-Fi 配网通常需要 2.4 GHz 网络。</li>
+        <li>蓝牙配网需要 Homebridge 主机的蓝牙适配器，或已连接的蓝牙中继。</li>
+        <li>Zigbee 配对需要受支持的网关。</li>
+        <li><a href="https://github.com/linanw/homebridge-ewelink#readme" target="_blank" rel="noopener noreferrer">完整配对说明及支持情况</a></li>
+      </ul>
+      <h3>文档与反馈</h3>
+      <ul>
+        <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Supported-Devices" target="_blank" rel="noopener noreferrer">支持的设备</a></li>
+        <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Connection-Methods" target="_blank" rel="noopener noreferrer">连接方式</a></li>
+        <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Common-Errors" target="_blank" rel="noopener noreferrer">常见问题</a></li>
+        <li><a href="https://github.com/linanw/homebridge-ewelink/issues" target="_blank" rel="noopener noreferrer">反馈问题</a></li>
+        <li><a href="https://github.com/linanw/homebridge-ewelink/releases" target="_blank" rel="noopener noreferrer">版本记录</a></li>
+      </ul>
+      <details>
+        <summary>关于插件和贡献者</summary>
+        <p class="mt-2 ew-caption">本开源插件基于 <a href="https://github.com/homebridge-plugins/homebridge-ewelink" target="_blank" rel="noopener noreferrer">homebridge-ewelink</a>，并非易微联官方产品。感谢原作者 <a href="https://github.com/gbro115" target="_blank" rel="noopener noreferrer">@gbro115</a>、<a href="https://github.com/sponsors/bwp91" target="_blank" rel="noopener noreferrer">@bwp91</a>、<a href="https://github.com/MrTomAsh" target="_blank" rel="noopener noreferrer">@MrTomAsh</a>、<a href="https://github.com/howanghk" target="_blank" rel="noopener noreferrer">@howanghk</a>、<a href="https://github.com/simont77/fakegato-history" target="_blank" rel="noopener noreferrer">Fakegato</a>、<a href="https://github.com/NorthernMan54" target="_blank" rel="noopener noreferrer">@NorthernMan54</a>、Homebridge 社区和所有贡献者。品牌图像原作者为 Keryan Belahcene。</p>
+      </details>
     </div>
   </section>
-  <h5 class="border-top pt-3">Device ID and Network Information</h5>
-  <div class="table-responsive">
-    <table class="table table-sm" aria-label="Device identifiers and network addresses">
-      <thead><tr><th scope="col">Device</th><th scope="col">eWeLink Device ID</th><th scope="col">IP Address</th><th scope="col">MAC Address</th></tr></thead>
-      <tbody id="networkDevices"></tbody>
-    </table>
-  </div>
-  <div id="deviceInfo">
-    <h5 class="mt-4">Cached Homebridge Accessories</h5>
-    <form>
-      <div class="form-group mb-0">
-        <label for="deviceSelect">Accessory</label>
-        <select class="form-control" id="deviceSelect"></select>
-      </div>
-    </form>
-    <ul class="list-group mt-4 mb-4 mx-0" id="configActionList" style="display: none;">
-      <li class="list-group-item">
-        <div class="d-flex justify-content-between align-items-center">
-          <div class="pr-2">
-            <div>Add All Devices</div>
-            <div class="text-muted action-desc">Add all devices to the config that are not already in the config.</div>
-          </div>
-          <button type="button" class="btn btn-primary m-0 ml-3 py-1 min-w-50" id="addAllBtn" aria-label="Add all devices to the config">
-            <i aria-hidden="true" class="fas fa-arrow-right"></i>
-          </button>
-        </div>
-      </li>
-      <li class="list-group-item">
-        <div class="d-flex justify-content-between align-items-center">
-          <div class="pr-2">
-            <div>Remove All Devices</div>
-            <div class="text-muted action-desc" id="removeAllText">Remove every device from the plugin config.</div>
-          </div>
-          <button type="button" class="btn btn-primary m-0 ml-3 py-1 min-w-50" id="removeAllBtn" aria-label="Remove all devices from the config">
-            <i aria-hidden="true" class="fas fa-arrow-right"></i>
-          </button>
-        </div>
-      </li>
-      <li class="list-group-item">
-        <div class="d-flex justify-content-between align-items-center">
-          <div class="pr-2">
-            <div id="deviceConfigTitle">Add This Device</div>
-            <div class="text-muted action-desc" id="deviceConfigText">Add this device to the plugin config.</div>
-          </div>
-          <button type="button" class="btn btn-primary m-0 ml-3 py-1 min-w-50" id="deviceConfigBtn" aria-label="Add this device to the config">
-            <i aria-hidden="true" class="fas fa-arrow-right"></i>
-          </button>
-        </div>
-      </li>
-      <li class="list-group-item">
-        <div class="d-flex justify-content-between align-items-center">
-          <div class="pr-2">
-            <div id="hideDeviceTitle">Hide This Device</div>
-            <div class="text-muted action-desc" id="hideDeviceText">Hide this device from HomeKit. This adds the device to the config if needed.</div>
-          </div>
-          <button type="button" class="btn btn-primary m-0 ml-3 py-1 min-w-50" id="hideDeviceBtn" aria-label="Hide this device from HomeKit">
-            <i aria-hidden="true" class="fas fa-arrow-right"></i>
-          </button>
-        </div>
-      </li>
-    </ul>
-    <table class="table w-100 mt-0" id="deviceTable" style="display: none;">
-      <thead>
-        <tr class="table-active">
-          <th scope="col" style="width: 40%;">Device Name</th>
-          <th scope="col" style="width: 60%;" id="displayName"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">Cloud Status</th>
-          <td id="reachableWAN"></td>
-        </tr>
-        <tr>
-          <th scope="row">LAN Status</th>
-          <td id="reachableLAN"></td>
-        </tr>
-        <tr>
-          <th scope="row">LAN IP</th>
-          <td id="lanIP"></td>
-        </tr>
-        <tr>
-          <th scope="row">Homebridge ID</th>
-          <td id="hbDeviceId"></td>
-        </tr>
-        <tr>
-          <th scope="row">eWeLink ID</th>
-          <td id="eweDeviceId"></td>
-        </tr>
-        <tr>
-          <th scope="row">Brand</th>
-          <td id="eweBrandName"></td>
-        </tr>
-        <tr>
-          <th scope="row">Model (UIID)</th>
-          <td id="eweModel"></td>
-        </tr>
-        <tr>
-          <th scope="row">Firmware</th>
-          <td id="eweFirmware"></td>
-        </tr>
-        <tr>
-          <th scope="row">MAC Address</th>
-          <td id="eweMacAddress"></td>
-        </tr>
-        <tr>
-          <th scope="row">Shared Device</th>
-          <td id="eweShared"></td>
-        </tr>
-        <tr>
-          <td colspan="2" style="text-align: center" id="imgIcon"></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-<div id="pageSupport" class="mt-4" style="display: none">
-  <p class="text-center lead">Thank you for using <strong>homebridge-ewelink</strong></p>
-  <h5>Plugin Information</h5>
-<ul>
-  <li>This plugin allows you to view and control your eWeLink devices within HomeKit. The plugin:</li>
-  <ul>
-    <li>requires your eWeLink credentials to download a device list</li>
-    <li>attempts to control your supported devices locally, reverting to cloud control if necessary</li>
-    <li>listens for real-time device updates when controlled externally</li>
-    <li>supports removing your eWeLink credentials from the configuration in certain situations, see <a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Connection-Methods#lan-mode-without-ewelink-credentials" target="_blank">wiki</a></li>
-  </ul>
-</ul>
-  <h5>Prerequisites</h5>
-<ul>
-  <li>To use this plugin, you will need to already have:</li>
-  <ul>
-    <li><a href="https://nodejs.org" target="_blank">Node</a>: latest version of <code>v22</code>, <code>v24</code> or <code>v26</code> - any other major version is not supported.</li>
-    <li><a href="https://homebridge.io" target="_blank">Homebridge</a>: <code>v1.6</code> or above - refer to link for more information and installation instructions.</li>
-  </ul>
-</ul>
-  <h5>Setup</h5>
-<ul>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Installation" target="_blank">Installation</a></li>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Configuration" target="_blank">Configuration</a></li>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Beta-Version" target="_blank">Beta Version</a></li>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Node-Version" target="_blank">Node Version</a></li>
-</ul>
-  <h5>Features</h5>
-<ul>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Supported-Devices" target="_blank">Supported Devices</a></li>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Accessory-Simulations" target="_blank">Accessory Simulations</a></li>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Connection-Methods" target="_blank">Connection Methods</a></li>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Internal-API" target="_blank">Internal API</a></li>
-</ul>
-  <h5>Help/About</h5>
-<ul>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/wiki/Common-Errors" target="_blank">Common Errors</a></li>
-  <li><a href="https://github.com/linanw/homebridge-ewelink/issues" target="_blank">Support Request</a></li>
-  <li><a href="https://github.com/homebridge-plugins/homebridge-ewelink/blob/latest/CHANGELOG.md" target="_blank">Changelog</a></li>
-  <li><a href="https://github.com/sponsors/bwp91" target="_blank">About Me</a></li>
-</ul>
-  <h5>Credits</h5>
-<ul>
-  <li>To the original plugin maintainer: <a href="https://github.com/gbro115" target="_blank">@gbro115</a>.</li>
-  <li>To successive contributors: <a href="https://github.com/MrTomAsh" target="_blank">@MrTomAsh</a> and <a href="https://github.com/howanghk" target="_blank">@howanghk</a> for <a href="https://github.com/howanghk/homebridge-ewelink" target="_blank">homebridge-ewelink-max</a>.</li>
-  <li>To the creators/contributors of <a href="https://homebridge.io" target="_blank">Homebridge</a> who make this plugin possible.</li>
-  <li>To the creators/contributors of <a href="https://github.com/simont77/fakegato-history" target="_blank">Fakegato</a>: <a href="https://github.com/simont77" target="_blank">@simont77</a> and <a href="https://github.com/NorthernMan54" target="_blank">@NorthernMan54</a>.</li>
-  <li>To the creator of the awesome plugin header logo: <a href="https://www.instagram.com/keryan.me" target="_blank">Keryan Belahcene</a>.</li>
-  <li>To all users who have shared their devices to enable functionality.</li>
-</ul>
-  <h5>Disclaimer</h5>
-<ul>
-  <li>I am in no way affiliated with eWeLink nor any of the device brands (like Sonoff) and this plugin is a personal project that I maintain in my free time.</li>
-  <li>Use this plugin entirely at your own risk - please see licence for more information.</li>
-</ul>
 </div>
 <script>
   ;(async () => {
@@ -522,10 +810,6 @@
       let pickerUiidMap = {}
       let removeConfirmTimer
       let removeAllConfirmTimer
-
-      // The action buttons always show the settings-page arrow; the row text
-      // (and the button's aria-label) says what the arrow will do
-      const actionArrow = '<i aria-hidden="true" class="fas fa-arrow-right"></i>'
 
       // Compare device ids ignoring case and separators, so an entry typed by
       // hand in a different format still counts as the same device
@@ -560,12 +844,12 @@
       const setHideControl = hidden => {
         const btn = document.getElementById('hideDeviceBtn')
         btn.dataset.hidden = hidden ? 'yes' : 'no'
-        btn.innerHTML = actionArrow
-        btn.setAttribute('aria-label', hidden ? 'Show this device in HomeKit' : 'Hide this device from HomeKit')
-        document.getElementById('hideDeviceTitle').innerHTML = hidden ? 'Show This Device' : 'Hide This Device'
-        document.getElementById('hideDeviceText').innerHTML = hidden
-          ? 'Show this device in HomeKit again. The config entry is kept.'
-          : 'Hide this device from HomeKit. This adds the device to the config if needed.'
+        btn.textContent = hidden ? '显示配件' : '隐藏配件'
+        btn.setAttribute('aria-label', hidden ? '在 HomeKit 中显示此配件' : '在 HomeKit 中隐藏此配件')
+        document.getElementById('hideDeviceTitle').textContent = hidden ? '从 HomeKit 恢复显示' : '从 HomeKit 隐藏此配件'
+        document.getElementById('hideDeviceText').textContent = hidden
+          ? '恢复显示，同时保留其自定义配置。'
+          : '在 HomeKit 中隐藏此配件，必要时建立自定义配置项。'
       }
 
       const setConfigButton = inConfig => {
@@ -574,13 +858,13 @@
         delete btn.dataset.confirm
         btn.dataset.state = inConfig ? 'remove' : 'add'
         btn.classList.remove('btn-danger')
-        btn.classList.add('btn-primary')
-        btn.innerHTML = actionArrow
-        btn.setAttribute('aria-label', inConfig ? 'Remove this device from the config' : 'Add this device to the config')
-        document.getElementById('deviceConfigTitle').innerHTML = inConfig ? 'Remove This Device' : 'Add This Device'
-        document.getElementById('deviceConfigText').innerHTML = inConfig
-          ? 'Remove this device from the plugin config.'
-          : 'Add this device to the plugin config.'
+        btn.classList.add('btn-outline-primary')
+        btn.textContent = inConfig ? '移除配置' : '添加配置'
+        btn.setAttribute('aria-label', inConfig ? '移除此配件配置' : '添加此配件配置')
+        document.getElementById('deviceConfigTitle').textContent = inConfig ? '移除此配件配置' : '添加此配件配置'
+        document.getElementById('deviceConfigText').textContent = inConfig
+          ? '移除专项配置并恢复默认设置，易微联设备仍保留。'
+          : '为此配件建立自定义配置项。'
       }
 
       const addDeviceToConfig = (config, acc) => {
@@ -611,19 +895,19 @@
             if (found) {
               setConfigButton(true)
               setHideControl(!!config[found.key][found.index].ignoreDevice)
-              homebridge.toast.info(acc.displayName + ' is already in the config.', 'Not Added')
+              homebridge.toast.info(acc.displayName + ' 已有自定义配置。', '无需添加')
               return
             }
             addDeviceToConfig(config, acc)
             await homebridge.updatePluginConfig(blocks)
             setConfigButton(true)
             setHideControl(false)
-            homebridge.toast.success(acc.displayName + ' added - press Save to apply.', 'Added To Config')
+            homebridge.toast.success(acc.displayName + ' 已添加配置，请保存以应用。', '已添加配置')
           } else {
             if (!found) {
               setConfigButton(false)
               setHideControl(false)
-              homebridge.toast.info(acc.displayName + ' is not in the config.', 'Not Removed')
+              homebridge.toast.info(acc.displayName + ' 没有自定义配置。', '无需移除')
               return
             }
             const entry = config[found.key][found.index]
@@ -632,11 +916,11 @@
               // The entry has settings beyond id and label which would be
               // lost, so ask for a second click within five seconds
               btn.dataset.confirm = 'yes'
-              btn.classList.remove('btn-primary')
+              btn.classList.remove('btn-primary', 'btn-outline-primary', 'btn-outline-secondary')
               btn.classList.add('btn-danger')
-              btn.innerHTML = actionArrow
-              btn.setAttribute('aria-label', 'Confirm removing this device from the config')
-              document.getElementById('deviceConfigText').innerHTML = 'This entry has extra settings which will be lost. Click again to remove it.'
+              btn.textContent = '确认移除配置'
+              btn.setAttribute('aria-label', '确认移除此配件配置')
+              document.getElementById('deviceConfigText').textContent = '此配置项含自定义参数，再次点击将移除这些设置。'
               removeConfirmTimer = setTimeout(() => setConfigButton(true), 5000)
               return
             }
@@ -647,10 +931,10 @@
             await homebridge.updatePluginConfig(blocks)
             setConfigButton(false)
             setHideControl(false)
-            homebridge.toast.success(acc.displayName + ' removed - press Save to apply.', 'Removed From Config')
+            homebridge.toast.success(acc.displayName + ' 的配置已移除，请保存以应用。', '已移除配置')
           }
         } catch (err) {
-          homebridge.toast.error(err.message, 'Error')
+          homebridge.toast.error(err.message, '操作失败')
         }
       })
 
@@ -675,7 +959,7 @@
             await homebridge.updatePluginConfig(blocks)
             setConfigButton(true)
             setHideControl(true)
-            homebridge.toast.success(acc.displayName + ' will be hidden from HomeKit - press Save to apply.', 'Device Hidden')
+            homebridge.toast.success(acc.displayName + ' 将从 HomeKit 隐藏，请保存以应用。', '已标记隐藏')
           } else {
             if (found) {
               // Drop the flag rather than storing ignoreDevice false, to keep
@@ -685,10 +969,10 @@
             }
             setConfigButton(!!found)
             setHideControl(false)
-            homebridge.toast.success(acc.displayName + ' will be shown in HomeKit - press Save to apply.', 'Device Unhidden')
+            homebridge.toast.success(acc.displayName + ' 将恢复显示，请保存以应用。', '已取消隐藏')
           }
         } catch (err) {
-          homebridge.toast.error(err.message, 'Error')
+          homebridge.toast.error(err.message, '操作失败')
         }
       })
 
@@ -713,9 +997,9 @@
           })
           if (added > 0) {
             await homebridge.updatePluginConfig(blocks)
-            homebridge.toast.success(added + ' device(s) added, ' + skipped + ' already in the config - press Save to apply.', 'Added To Config')
+            homebridge.toast.success(added + ' 台设备已添加配置，' + skipped + ' 项已有配置。请保存以应用。', '已添加配置')
           } else {
-            homebridge.toast.info('All devices are already in the config.', 'Nothing To Add')
+            homebridge.toast.info('所有设备均已有配置。', '无需添加')
           }
           const acc = selectedAccessory()
           if (acc) {
@@ -726,7 +1010,7 @@
             }
           }
         } catch (err) {
-          homebridge.toast.error(err.message, 'Error')
+          homebridge.toast.error(err.message, '操作失败')
         }
       })
       const resetRemoveAllButton = () => {
@@ -734,10 +1018,10 @@
         clearTimeout(removeAllConfirmTimer)
         delete btn.dataset.confirm
         btn.classList.remove('btn-danger')
-        btn.classList.add('btn-primary')
-        btn.innerHTML = actionArrow
-        btn.setAttribute('aria-label', 'Remove all devices from the config')
-        document.getElementById('removeAllText').innerHTML = 'Remove every device from the plugin config.'
+        btn.classList.add('btn-outline-secondary')
+        btn.textContent = '清除全部配置'
+        btn.setAttribute('aria-label', '清除全部设备自定义配置')
+        document.getElementById('removeAllText').textContent = '清除全部设备专项配置项。易微联设备仍保留。'
       }
 
       document.getElementById('removeAllBtn').addEventListener('click', async () => {
@@ -753,18 +1037,18 @@
           })
           if (total === 0) {
             resetRemoveAllButton()
-            homebridge.toast.info('There are no devices in the config.', 'Nothing To Remove')
+            homebridge.toast.info('暂无自定义设备配置。', '无需清除')
             return
           }
           if (btn.dataset.confirm !== 'yes') {
             // Removing everything always asks for a second click, since any
             // settings on the entries would be lost
             btn.dataset.confirm = 'yes'
-            btn.classList.remove('btn-primary')
+            btn.classList.remove('btn-primary', 'btn-outline-primary', 'btn-outline-secondary')
             btn.classList.add('btn-danger')
-            btn.innerHTML = actionArrow
-            btn.setAttribute('aria-label', 'Confirm removing all devices from the config')
-            document.getElementById('removeAllText').innerHTML = 'Any settings on these entries will be lost. Click again to remove all ' + total + (total === 1 ? ' entry.' : ' entries.')
+            btn.textContent = '确认清除全部'
+            btn.setAttribute('aria-label', '确认清除全部设备自定义配置')
+            document.getElementById('removeAllText').textContent = '再次点击将清除 ' + total + ' 个设备配置项及其自定义参数。'
             removeAllConfirmTimer = setTimeout(resetRemoveAllButton, 5000)
             return
           }
@@ -775,9 +1059,9 @@
           resetRemoveAllButton()
           setConfigButton(false)
           setHideControl(false)
-          homebridge.toast.success(total + ' device entr' + (total === 1 ? 'y' : 'ies') + ' removed - press Save to apply.', 'Removed From Config')
+          homebridge.toast.success(total + ' 个设备配置项已清除，请保存以应用。', '已清除配置')
         } catch (err) {
-          homebridge.toast.error(err.message, 'Error')
+          homebridge.toast.error(err.message, '操作失败')
         }
       })
 
@@ -787,9 +1071,15 @@
       let cloudInstances = []
       let cloudInventory = { homes: [], devices: [] }
       let cloudBusy = false
+      let cloudInventoryLoaded = false
+      let instanceLoad
+      let activeBridgeKey = ''
+      let activePage = 'intro'
+      const deviceCollator = new Intl.Collator('zh-Hans', { numeric: true, sensitivity: 'base' })
       const firmwareResults = new Map()
       let pairingOptions = { interfaces: [], region: '' }
       let pairingAttempt = null
+      let pairingRegistrationComplete = false
       let gatewayOptions = []
       let gatewayAttempt = null
       const pairingMode = () => field('registrationKind').value
@@ -835,6 +1125,11 @@
         field('refreshCloudDevices').disabled = cloudBusy
         field('refreshAfterPairing').disabled = cloudBusy
         field('cloudDeviceSelect').disabled = cloudBusy
+        field('cloudDeviceList').querySelectorAll('button').forEach(button => { button.disabled = cloudBusy })
+        for (const id of ['menuDevices', 'menuPairing', 'menuNetwork', 'menuSettings', 'menuHome']) {
+          field(id).disabled = cloudBusy
+        }
+        field('discardCloudMetadata').disabled = cloudBusy || !Object.keys(changedMetadata(device)).length
         field('cloudDeviceName').disabled = cloudBusy || !device?.canRename
         field('cloudDeviceRoom').disabled = cloudBusy || !canMove
         field('saveCloudMetadata').disabled = cloudBusy || !Object.keys(changedMetadata(device)).length
@@ -845,29 +1140,82 @@
         field('cancelCloudFirmware').disabled = cloudBusy
         updatePairingControls()
       }
+      const gatewayReason = reason => {
+        if (!reason) return ''
+        const firmware = reason.match(/^The stock local pairing portal requires firmware (.+) or newer\.$/)
+        if (firmware) return '网关本地配对页面需要固件 ' + firmware[1] + ' 或更新版本。'
+        return {
+          'Only a gateway owned by this account can be paired.': '仅支持由当前账号拥有的网关。',
+          'This gateway has no verified stock local Zigbee pairing portal. The public cloud API does not provide its pairing command.': '此网关尚无已验证的 Zigbee 本地配对入口，公开云端接口暂不支持启动配对。',
+          'Use this default address only when there is one gateway of this family on the local network. Verify the gateway identity in its portal before pairing.': '仅当局域网内只有一台此系列网关时使用默认地址。配对前请在网关网页中核实身份。',
+          'Multiple gateways use this local portal name. A known local IP or a supported device-specific hostname is required to identify the selected gateway.': '多台网关共用此入口名称，需要已知局域网 IP 或设备专属主机名来识别目标网关。',
+        }[reason] || reason
+      }
+      const gatewayInstructions = result => {
+        if (result.method === 'portal') {
+          return '请打开网关本地网页，使用本地密码登录，确认网关属于当前账号。选择添加设备 → Zigbee 设备，让目标设备靠近网关并进入配对模式。完成后回到这里查找新设备。'
+        }
+        if (result.status === 'awaiting-authorization') {
+          return '请在 NSPanel Pro 上打开设置 → 关于，连续点击设备名称七次以授权本地 API。确认面板授权后，在这里继续。'
+        }
+        if (result.instructions?.some(instruction => instruction.includes('did not confirm'))) {
+          return '网关尚未确认开始配对，请先检查网关面板。不要立即重复启动。'
+        }
+        return '网关已接受配对请求。将新 Zigbee 设备靠近网关并进入配对模式，然后查找新设备。'
+      }
       const updatePairingControls = () => {
         const mode = pairingMode()
         const native = mode === 'quick' || mode === 'ap' || mode === 'ble'
         const ble = mode === 'ble'
         const quick = mode === 'quick'
         const zigbee = mode === 'zigbee'
-        const blocked = cloudBusy || !cloudInventory.homes.length
+        const hasHomes = cloudInventory.homes.length > 0
+        const blocked = cloudBusy || !hasHomes
         const gateway = selectedGateway()
+        const selectedDeviceId = pairingAttempt?.deviceId
+        const showDestination = !!mode && !zigbee && (!native || !!selectedDeviceId)
+        field('pairingLoadStatus').hidden = hasHomes && !field('pairingLoadStatus').classList.contains('text-danger')
+        if (hasHomes && !cloudBusy && !field('pairingLoadStatus').classList.contains('text-danger')) {
+          field('pairingLoadStatus').textContent = ''
+        }
+        if (!hasHomes && !cloudBusy && !field('pairingLoadStatus').classList.contains('text-danger')) {
+          field('pairingLoadStatus').textContent = !cloudInstances.length
+            ? '尚未连接易微联账号，请在插件设置中保存账号并启动 Homebridge。'
+            : '请先选择易微联账号，再获取家庭信息以开始配对。'
+        }
+        for (const choice of field('registerDeviceForm').querySelectorAll('input[name="pairingChoice"]')) {
+          choice.checked = choice.value === mode
+          choice.disabled = blocked || !!gatewayAttempt
+        }
         field('registrationKind').disabled = cloudBusy || !!gatewayAttempt
-        field('nativeWifiPairing').hidden = !native
+        const nativePanel = field('nativeWifiPairing')
+        const wifiFields = field('pairingWifiFields')
+        const detectBlock = field('pairingDetectBlock')
+        if (quick && wifiFields.nextElementSibling !== detectBlock) {
+          nativePanel.insertBefore(wifiFields, detectBlock)
+        } else if (!quick && detectBlock.nextElementSibling !== wifiFields) {
+          nativePanel.insertBefore(detectBlock, wifiFields)
+        }
+        nativePanel.hidden = !native
         field('quickPairingHint').hidden = !quick
         field('apPairingHint').hidden = mode !== 'ap'
         field('blePairingHint').hidden = !ble
         field('bleDeviceField').hidden = !ble || !pairingAttempt?.devices?.length
         field('bleDeviceSelect').disabled = blocked || !ble || !!pairingAttempt?.submitted
+        wifiFields.hidden = !native || (!quick && !selectedDeviceId)
         field('quickPairingFields').hidden = !quick
+        field('pairingNetworkMissing').hidden = !quick || !!pairingOptions.interfaces.length
         field('helperPairing').hidden = mode !== 'helper'
         field('zigbeePairing').hidden = !zigbee
-        field('pairingDestination').hidden = zigbee
+        field('pairingDestination').hidden = !showDestination
+        field('pairingSelectedTarget').hidden = !native || !selectedDeviceId
+        field('pairingSelectedTarget').textContent = selectedDeviceId
+          ? '已选中设备 ' + selectedDeviceId + (pairingAttempt.address ? ' · ' + pairingAttempt.address : '')
+          : ''
         field('wifiRegistrationFields').hidden = mode !== 'wifi'
         field('gsmRegistrationFields').hidden = mode !== 'gsm'
         for (const id of ['registrationName', 'registrationFamily', 'registrationRoom']) {
-          field(id).disabled = blocked || zigbee || (native && !!pairingAttempt?.submitted)
+          field(id).disabled = blocked || !showDestination || (native && !!pairingAttempt?.submitted)
         }
         for (const id of ['registrationId', 'registrationChip', 'registrationDigest']) {
           field(id).disabled = blocked || mode !== 'wifi'
@@ -879,12 +1227,14 @@
         field('pairingTransfer').required = mode === 'helper'
         field('downloadPairingHelper').disabled = cloudBusy
         for (const id of ['pairingSsid', 'pairingPassword']) {
-          field(id).disabled = blocked || !native || (quick && !!pairingAttempt) || ((mode === 'ap' || ble) && pairingAttempt?.submitted && !pairingAttempt.retry)
+          field(id).disabled = blocked || wifiFields.hidden || (quick && !!pairingAttempt) || ((mode === 'ap' || ble) && pairingAttempt?.submitted && !pairingAttempt.retry)
         }
         for (const id of ['pairingBssid', 'pairingInterface']) {
           field(id).disabled = blocked || !quick || !!pairingAttempt
         }
-        field('detectPairingDevice').textContent = ble ? 'Scan for Bluetooth Devices' : pairingAttempt ? 'Detect Another Device' : 'Detect Device'
+        field('detectPairingDevice').textContent = pairingAttempt?.submitted
+          ? '发现另一台设备'
+          : ble ? '扫描附近的蓝牙设备' : pairingAttempt ? '重新发现设备' : '发现设备'
         field('detectPairingDevice').disabled = blocked || !native || (quick && !pairingOptions.interfaces.length)
         field('checkPairingStatus').hidden = !native || !pairingAttempt?.submitted
         field('checkPairingStatus').disabled = cloudBusy
@@ -898,19 +1248,28 @@
         field('checkGatewayPairing').disabled = cloudBusy
         field('cancelGatewayPairing').hidden = !zigbee || !gatewayAttempt
         field('cancelGatewayPairing').disabled = cloudBusy
-        field('gatewayPairingHint').textContent = gateway?.reason || (gatewayOptions.length ? '' : 'No matching eWeLink gateway found.')
-        field('registerDevice').hidden = zigbee
-        field('registerDevice').disabled = blocked || zigbee || (native && (!pairingAttempt?.deviceId || pairingAttempt.submitted && !pairingAttempt.retry))
-        field('registerDevice').textContent = mode === 'helper' || mode === 'wifi' || mode === 'gsm'
-          ? 'Register Device' : pairingAttempt?.retry ? 'Retry Pairing' : 'Pair Device'
-        field('helperRegion').textContent = pairingOptions.region ? 'Account region: ' + pairingOptions.region : ''
+        field('gatewayPairingHint').textContent = gatewayReason(gateway?.reason) || (gatewayOptions.length ? '' : '未发现可配对的易微联网关，请确认网关已连接账号。')
+        field('registerDevice').hidden = !showDestination
+        field('registerDevice').disabled = blocked || !showDestination || (native && (!selectedDeviceId || pairingAttempt.submitted && !pairingAttempt.retry))
+        field('registerDevice').textContent = ['helper', 'wifi', 'gsm'].includes(mode)
+          ? '注册设备' : pairingAttempt?.retry ? '重试配对' : '确认并添加设备'
+        field('openPairedDevice').disabled = cloudBusy
+        field('openPairedDevice').hidden = !pairingRegistrationComplete
+        field('helperRegion').textContent = pairingOptions.region ? '易微联账号地区：' + pairingOptions.region : ''
       }
       const clearPairingAttempt = () => {
         pairingAttempt = null
+        pairingRegistrationComplete = false
+        field('pairingLoadStatus').classList.remove('text-danger')
         replaceOptions(field('bleDeviceSelect'), [])
         field('pairingPassword').value = ''
-        field('pairingStatus').textContent = ''
-        field('registrationStatus').textContent = ''
+        field('registrationDigest').value = ''
+        field('pairingTransfer').value = ''
+        field('registrationQr').value = ''
+        for (const id of ['pairingStatus', 'registrationStatus']) {
+          field(id).textContent = ''
+          field(id).classList.remove('text-danger', 'text-success')
+        }
       }
       const clearGatewayAttempt = () => {
         gatewayAttempt = null
@@ -930,8 +1289,8 @@
       const renderGatewayMethods = () => {
         const gateway = selectedGateway()
         const options = []
-        if (gateway?.directAvailable) options.push({ value: 'direct', label: 'Direct gateway pairing' })
-        if (gateway?.portalUrl) options.push({ value: 'portal', label: 'Gateway local web page' })
+        if (gateway?.directAvailable) options.push({ value: 'direct', label: '直接在网关上启动配对' })
+        if (gateway?.portalUrl) options.push({ value: 'portal', label: '使用网关本地网页' })
         replaceOptions(field('pairingGatewayMethod'), options)
         field('gatewayPairingMethodField').hidden = options.length < 2
       }
@@ -958,7 +1317,7 @@
           await action(status)
         } catch (error) {
           status.classList.add('text-danger')
-          status.textContent = error.message || 'The request failed. Refresh devices and try again.'
+          status.textContent = error.message ? '操作未完成：' + error.message : '请求未完成，请刷新设备后重试。'
         } finally {
           cloudBusy = false
           updateCloudControls()
@@ -967,57 +1326,137 @@
       const resetFirmwareConfirmation = () => {
         field('firmwareConfirmation').hidden = true
       }
+      const connectionState = device => {
+        if (device.online) return { key: 'cloud', label: '云端在线', className: 'is-online' }
+        const local = pickerAccessories.some(accessory => accessory.context?.eweDeviceId === device.id && accessory.context.reachableLAN)
+        return local
+          ? { key: 'lan', label: '仅局域网在线', className: 'is-lan' }
+          : { key: 'offline', label: '离线', className: '' }
+      }
+      const deviceRoom = device => {
+        const home = selectedCloudHome(device)
+        const room = home?.rooms?.find(room => room.id === device.roomId)
+        return [home?.name, room?.name || (device.roomId ? '未知房间' : '未分配房间')].filter(Boolean).join(' · ')
+      }
+      const renderDeviceRows = () => {
+        const query = field('cloudDeviceSearch').value.trim().toLocaleLowerCase()
+        const filter = field('cloudDeviceFilter').value
+        const selected = field('cloudDeviceSelect').value
+        const list = cloudInventory.devices
+          .filter(device => {
+            const haystack = [device.name, device.id, device.model, deviceRoom(device)].filter(Boolean).join(' ').toLocaleLowerCase()
+            return (!query || haystack.includes(query)) && (filter === 'all' || connectionState(device).key === filter)
+          })
+          .sort((a, b) => deviceCollator.compare(a.name || a.id, b.name || b.id))
+        const fragment = document.createDocumentFragment()
+        for (const device of list) {
+          const row = document.createElement('button')
+          row.type = 'button'
+          row.className = 'ew-device-row'
+          row.dataset.deviceId = device.id
+          row.title = device.name || device.id
+          row.setAttribute('aria-pressed', String(device.id === selected))
+          row.setAttribute('aria-controls', 'cloudDeviceEditor')
+          row.disabled = cloudBusy
+          row.addEventListener('click', () => {
+            if (device.id !== selected && Object.keys(changedMetadata(selectedCloudDevice())).length
+              && !window.confirm('当前设备有未保存的更改，是否放弃？')) return
+            if (device.id !== field('cloudDeviceSelect').value) {
+              field('cloudDeviceSelect').value = device.id
+              renderCloudDevice()
+            }
+            if (window.matchMedia('(max-width: 699px)').matches) {
+              field('cloudDeviceHeading').focus({ preventScroll: true })
+              field('cloudDeviceHeading').scrollIntoView({ block: 'start' })
+            } else {
+              field('cloudDeviceList').querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
+            }
+          })
+          const left = document.createElement('span')
+          left.style.minWidth = '0'
+          const name = document.createElement('span')
+          name.className = 'ew-device-row-name'
+          name.textContent = device.name || device.id
+          const room = document.createElement('span')
+          room.className = 'ew-device-row-room'
+          room.textContent = deviceRoom(device) || '未分配房间'
+          left.append(name, room)
+          const state = connectionState(device)
+          const indicator = document.createElement('span')
+          indicator.className = ('ew-indicator ' + state.className).trim()
+          indicator.textContent = state.label
+          row.append(left, indicator)
+          fragment.append(row)
+        }
+        field('cloudDeviceList').replaceChildren(fragment)
+        field('cloudDeviceCount').textContent = cloudInventoryLoaded
+          ? (query || filter !== 'all' ? list.length + ' / ' + cloudInventory.devices.length + ' 台' : cloudInventory.devices.length + ' 台')
+          : '尚未加载'
+        field('cloudDeviceListEmpty').hidden = list.length > 0
+        field('cloudDeviceListEmpty').textContent = !cloudInventoryLoaded ? '等待账号设备列表。'
+          : cloudInventory.devices.length ? '没有符合当前筛选条件的设备。' : '当前账号暂无设备。'
+      }
+      const renderCloudSummary = device => {
+        const state = connectionState(device)
+        field('cloudConnectionStatus').className = ('ew-indicator ' + state.className).trim()
+        field('cloudConnectionStatus').textContent = state.label
+        field('cloudDeviceHeading').textContent = device.name || device.id
+        field('cloudDeviceSummary').textContent = [device.model, device.id, !device.owned ? '共享设备' : ''].filter(Boolean).join(' · ')
+        field('cloudImportHint').textContent = device.restartRequired
+          ? '等待 Homebridge 导入，可能需要重启。'
+          : device.imported ? '已导入 Homebridge' : '未导入 Homebridge'
+      }
       const renderFirmware = device => {
         const result = firmwareResults.get(device.id)
-        field('cloudFirmwareCurrent').textContent = result?.currentVersion || device.firmware || 'Unknown'
-        field('cloudFirmwareLatest').textContent = result?.latestVersion || (result ? 'Unavailable' : 'Not checked')
-        field('checkCloudFirmware').textContent = result?.status === 'pending' ? 'Check Update Status' : 'Check for Update'
+        field('cloudFirmwareCurrent').textContent = result?.currentVersion || device.firmware || '未知'
+        field('cloudFirmwareLatest').textContent = result?.latestVersion || (result ? '暂无' : '未检查')
+        field('checkCloudFirmware').textContent = result?.status === 'pending' ? '查询升级进度' : '检查更新'
         const labels = {
-          available: result?.online ? 'An update is available.' : 'An update is available. Bring the device online to upgrade.',
-          current: 'The device reports the current firmware version.',
-          unsupported: 'The provider has not reported firmware updates for this device.',
-          pending: 'Upgrade requested. Keep the device powered and check its status until the new version is confirmed.',
-          verified: 'Upgrade verified by eWeLink.',
-          timeout: 'The upgrade has not been confirmed. Check the current firmware version before starting another update.',
+          available: result?.online ? '发现可用的新版本。' : '发现可用的新版本，设备云端上线后才能升级。',
+          current: '设备已是当前可用版本。',
+          unsupported: '易微联暂未提供此设备的固件升级信息。',
+          pending: '升级请求已提交。保持设备供电和联网，查询进度直至确认新版本。',
+          verified: '易微联已确认新版固件。',
+          timeout: '尚未确认升级结果，请先检查当前版本，再决定是否重新升级。',
         }
         field('cloudFirmwareStatus').classList.remove('text-danger')
         field('cloudFirmwareStatus').textContent = result
           ? labels[result.status] || (result.available ? labels.available : labels.current)
-          : device.canUpgrade ? 'Check for updates before upgrading.' : 'Firmware upgrades are unavailable for this device or account.'
+          : device.canUpgrade ? '先检查可用版本，再确认升级。' : '当前设备或账号暂不支持固件升级。'
       }
       const renderCloudDevice = () => {
         const device = selectedCloudDevice()
         field('cloudDeviceEditor').hidden = !device
+        field('cloudDeviceEmpty').hidden = !!device
+        field('cloudDeviceEmptyText').textContent = cloudInventoryLoaded ? '当前账号没有可管理设备，可以添加新设备。' : '连接易微联账号后，在列表中选择要管理的设备。'
+        field('openPairingFromEmpty').hidden = !cloudInventoryLoaded
         resetFirmwareConfirmation()
         field('cloudEditStatus').textContent = ''
         field('cloudEditStatus').classList.remove('text-danger')
         if (device) {
+          renderCloudSummary(device)
           const home = selectedCloudHome(device)
           const rooms = home?.rooms || []
-          const labels = [device.id, home?.name, device.model, device.online ? 'Online' : 'Offline', !device.owned ? 'Shared device' : '']
-          field('cloudDeviceSummary').textContent = labels.filter(Boolean).join(' · ')
           field('cloudDeviceName').value = device.name || ''
           const choices = locationChoices(rooms)
           if (!choices.some(choice => choice.value === device.roomId)) {
-            choices.unshift({ value: device.roomId || '', label: device.roomId ? 'Current room unavailable' : 'Unassigned' })
+            choices.unshift({ value: device.roomId || '', label: device.roomId ? '当前房间不可用' : '未分配房间' })
           }
           replaceOptions(field('cloudDeviceRoom'), choices)
           field('cloudDeviceRoom').value = device.roomId || ''
           if (field('cloudDeviceRoom').options[0]?.value === '') field('cloudDeviceRoom').options[0].disabled = true
           field('cloudEditHint').textContent = device.canRename || device.canMove
-            ? 'Names and rooms are verified in eWeLink. Provider names synchronize to the Homebridge device list.'
-            : 'The provider does not allow editing this device from this account.'
-          field('cloudImportHint').textContent = device.restartRequired
-            ? 'New account device. Restart Homebridge to discover it if supported and enabled by the plugin configuration.'
-            : device.imported ? 'This device has been discovered by Homebridge.' : 'This device is not currently exposed by Homebridge. Check device support and your plugin settings.'
+            ? '更改保存至易微联，设备名称同步到 Homebridge。'
+            : '当前账号没有修改此设备名称或房间的权限。'
           renderFirmware(device)
         }
+        renderDeviceRows()
         updateCloudControls()
       }
       const renderRegistrationRooms = () => {
         const home = cloudInventory.homes.find(home => home.id === field('registrationFamily').value)
         replaceOptions(field('registrationRoom'), [
-          { value: '', label: 'No Room Selected' },
+          { value: '', label: '暂不分配房间' },
           ...locationChoices(home?.rooms || []),
         ])
       }
@@ -1040,27 +1479,34 @@
       }
       const refreshCloudInventory = async (preferredDevice) => {
         const inventory = await managementRequest('/getManageableDevices')
+        cloudInventoryLoaded = true
         for (const [id, result] of firmwareResults) {
           if (result.status !== 'pending') firmwareResults.delete(id)
         }
         renderCloudInventory(inventory, preferredDevice)
         const newlyDiscovered = inventory.devices.filter(device => device.restartRequired).length
         field('cloudStatus').textContent = inventory.devices.length
-          ? `${inventory.devices.length} account device(s).${newlyDiscovered ? ` ${newlyDiscovered} device(s) may require a Homebridge restart.` : ''}`
-          : 'No account devices found. Add a device and refresh to discover it.'
+          ? `账号已连接 · ${inventory.devices.length} 台设备${newlyDiscovered ? ` · ${newlyDiscovered} 台等待导入` : ''}`
+          : '账号已连接，暂未找到设备。'
         if (inventory.complete === false) {
-          field('cloudStatus').textContent += ' Some devices could not be retrieved. Refresh again to obtain the full inventory.'
+          field('cloudStatus').textContent += ' · 部分数据未加载，请刷新重试。'
         }
         field('cloudStatus').classList.remove('text-danger')
-        if (inventory.homes.length) {
+        field('pairingLoadStatus').textContent = inventory.homes.length
+          ? `已连接 ${inventory.homes.length} 个家庭，可以选择配对方式。`
+          : '账号没有可用家庭，请检查易微联账号中的家庭设置。'
+        if (inventory.homes.length && activePage === 'pairing') {
           await loadPairingOptions().catch(() => undefined)
           if (pairingMode() === 'zigbee') await loadGatewayOptions().catch(() => undefined)
         }
         if (field('pageDevices').style.display !== 'none') {
-          await refreshCachedAccessories().catch(() => homebridge.toast.error('Could not refresh the cached accessory list.', 'My Devices'))
+          await refreshCachedAccessories().catch(() => homebridge.toast.error('无法更新已导入配件的连接信息。', '连接信息'))
         }
       }
       const resetCloudInventory = () => {
+        cloudInventoryLoaded = false
+        field('cloudDeviceSearch').value = ''
+        field('cloudDeviceFilter').value = 'all'
         firmwareResults.clear()
         field('registerDeviceForm').reset()
         pairingOptions = { interfaces: [], region: '' }
@@ -1070,68 +1516,115 @@
         renderCloudInventory({ homes: [], devices: [] })
         field('cloudStatus').classList.remove('text-danger')
         field('cloudStatus').textContent = cloudInstances.length
-          ? 'Refresh Devices to load your account inventory.'
-          : 'No running eWeLink cloud session. Save your account settings and start or restart Homebridge.'
+          ? '选择易微联账号或刷新设备。'
+          : '尚未连接运行中的易微联账号，请在插件设置中保存账号，确认子桥已启动。'
+        field('pairingLoadStatus').textContent = '请先连接易微联账号并获取家庭信息。'
       }
       const loadCloudInstances = async () => {
+        if (instanceLoad) return instanceLoad
         if (cloudBusy) return
+        instanceLoad = (async () => {
+          try {
+            const previous = field('cloudAccountSelect').value
+            cloudInstances = await homebridge.request('/getManagementInstances')
+            const choices = cloudInstances.map(instance => ({ value: instance.bridgeKey, label: instance.label }))
+            if (choices.length > 1) choices.unshift({ value: '', label: '选择易微联账号' })
+            replaceOptions(field('cloudAccountSelect'), choices)
+            if (cloudInstances.some(instance => instance.bridgeKey === previous)) field('cloudAccountSelect').value = previous
+            field('cloudAccountScope').hidden = cloudInstances.length < 2
+            activeBridgeKey = field('cloudAccountSelect').value
+            if (!previous || previous !== activeBridgeKey || !cloudInstances.length) resetCloudInventory()
+            updateCloudControls()
+          } catch {
+            cloudInstances = []
+            activeBridgeKey = ''
+            field('cloudAccountScope').hidden = true
+            resetCloudInventory()
+            field('cloudStatus').textContent = '未找到运行中的易微联插件。请检查插件设置及子桥运行状态，然后刷新设备。'
+          }
+        })()
         try {
-          const previous = field('cloudAccountSelect').value
-          cloudInstances = await homebridge.request('/getManagementInstances')
-          const choices = cloudInstances.map(instance => ({ value: instance.bridgeKey, label: instance.label }))
-          if (choices.length > 1) choices.unshift({ value: '', label: 'Choose an eWeLink Configuration' })
-          replaceOptions(field('cloudAccountSelect'), choices)
-          if (cloudInstances.some(instance => instance.bridgeKey === previous)) field('cloudAccountSelect').value = previous
-          field('cloudAccountScope').hidden = cloudInstances.length < 2
-          if (!previous || previous !== field('cloudAccountSelect').value || !cloudInstances.length) resetCloudInventory()
-          updateCloudControls()
-        } catch {
-          cloudInstances = []
-          field('cloudAccountScope').hidden = true
-          resetCloudInventory()
-          field('cloudStatus').textContent = 'Unable to find the running eWeLink plugin. Refresh Devices after restarting Homebridge.'
+          await instanceLoad
+        } finally {
+          instanceLoad = undefined
         }
       }
 
-      field('cloudAccountSelect').addEventListener('change', resetCloudInventory)
+      field('cloudAccountSelect').addEventListener('change', () => {
+        if (Object.keys(changedMetadata(selectedCloudDevice())).length && !window.confirm('切换账号将放弃尚未保存的更改，是否继续？')) {
+          field('cloudAccountSelect').value = activeBridgeKey
+          return
+        }
+        activeBridgeKey = field('cloudAccountSelect').value
+        resetCloudInventory()
+        if (field('cloudAccountSelect').value) {
+          void cloudAction('cloudStatus', '正在加载设备…', () => refreshCloudInventory())
+        }
+      })
       field('cloudDeviceSelect').addEventListener('change', renderCloudDevice)
       field('cloudDeviceName').addEventListener('input', updateCloudControls)
       field('cloudDeviceRoom').addEventListener('change', updateCloudControls)
+      field('cloudDeviceSearch').addEventListener('input', renderDeviceRows)
+      field('cloudDeviceFilter').addEventListener('change', renderDeviceRows)
+      field('discardCloudMetadata').addEventListener('click', renderCloudDevice)
+      field('backToDeviceList').addEventListener('click', () => {
+        field('cloudDeviceSearch').focus({ preventScroll: true })
+        field('cloudListHeading').scrollIntoView({ block: 'start' })
+      })
+      field('openPairingFromEmpty').addEventListener('click', () => field('menuPairing').click())
+      for (const choice of field('registerDeviceForm').querySelectorAll('input[name="pairingChoice"]')) {
+        choice.addEventListener('change', () => {
+          if (!choice.checked || cloudBusy || gatewayAttempt) return
+          field('registrationKind').value = choice.value
+          field('registrationKind').dispatchEvent(new Event('change'))
+        })
+      }
       field('registrationKind').addEventListener('change', () => {
+        if (['helper', 'gsm', 'wifi'].includes(pairingMode())) field('advancedPairingModes').open = true
         clearPairingAttempt()
         clearGatewayAttempt()
         updateCloudControls()
         if (pairingMode() === 'zigbee' && cloudInventory.homes.length) {
-          cloudAction('gatewayPairingStatus', 'Loading gateways…', async () => {
+          cloudAction('gatewayPairingStatus', '正在获取可用网关…', async () => {
             await loadGatewayOptions()
             field('gatewayPairingStatus').textContent = ''
           })
         }
       })
       field('registrationFamily').addEventListener('change', renderRegistrationRooms)
-      for (const id of ['refreshCloudDevices', 'refreshAfterPairing']) {
-        field(id).addEventListener('click', async () => {
-          if (cloudBusy) return
-          await loadCloudInstances()
-          if (field('cloudAccountSelect').value) {
-            cloudAction('cloudStatus', 'Loading eWeLink devices…', () => refreshCloudInventory())
-          } else if (cloudInstances.length) {
-            field('cloudStatus').textContent = 'Choose an eWeLink configuration to load its account devices.'
-            field('cloudAccountSelect').focus()
-          }
-        })
-      }
+      field('refreshAfterPairing').addEventListener('click', async () => {
+        if (cloudBusy) return
+        await loadCloudInstances()
+        if (field('cloudAccountSelect').value) {
+          cloudAction('pairingLoadStatus', '正在获取账号与家庭信息…', () => refreshCloudInventory())
+        } else {
+          field('pairingLoadStatus').textContent = '请先选择易微联账号或检查插件设置。'
+          if (cloudInstances.length) field('cloudAccountSelect').focus()
+        }
+      })
+      field('openPairedDevice').addEventListener('click', () => field('menuDevices').click())
+      field('refreshCloudDevices').addEventListener('click', async () => {
+        if (cloudBusy) return
+        if (Object.keys(changedMetadata(selectedCloudDevice())).length && !window.confirm('刷新将放弃尚未保存的名称或房间更改，是否继续？')) return
+        await loadCloudInstances()
+        if (field('cloudAccountSelect').value) {
+          void cloudAction('cloudStatus', '正在加载设备…', () => refreshCloudInventory())
+        } else if (cloudInstances.length) {
+          field('cloudStatus').textContent = '请选择易微联账号。'
+          field('cloudAccountSelect').focus()
+        }
+      })
       field('editCloudDeviceForm').addEventListener('submit', event => {
         event.preventDefault()
         const device = selectedCloudDevice()
         const changes = changedMetadata(device)
         if (!device || !Object.keys(changes).length) return
         if (changes.name !== undefined && (!changes.name || new TextEncoder().encode(changes.name).length > 160)) {
-          field('cloudEditStatus').textContent = 'Enter a name containing 1–160 UTF-8 bytes.'
+          field('cloudEditStatus').textContent = '请输入有效的设备名称（最多 160 个 UTF-8 字节）。'
           field('cloudDeviceName').focus()
           return
         }
-        cloudAction('cloudEditStatus', 'Saving changes…', async (status) => {
+        cloudAction('cloudEditStatus', '正在保存名称与房间…', async (status) => {
           const result = await managementRequest('/setDeviceMetadata', { id: device.id, ...changes })
           const index = cloudInventory.devices.findIndex(row => row.id === device.id)
           cloudInventory.devices[index] = { ...device, ...result.device }
@@ -1139,11 +1632,11 @@
           await refreshCachedAccessories().catch(() => undefined)
           const outcomes = result.outcomes || {}
           status.textContent = result.status === 'verified'
-            ? 'Changes saved and verified in eWeLink.'
+            ? '易微联已确认保存成功。'
             : [
-                outcomes.name && `Name ${outcomes.name === 'verified' ? 'updated' : 'could not be verified'}.`,
-                outcomes.roomId && `Room ${outcomes.roomId === 'verified' ? 'updated' : 'could not be verified'}.`,
-              ].filter(Boolean).join(' ') || 'The provider could not verify the changes. Refresh before retrying.'
+                outcomes.name && `名称：${outcomes.name === 'verified' ? '已保存' : '未确认'}。`,
+                outcomes.roomId && `房间：${outcomes.roomId === 'verified' ? '已保存' : '未确认'}。`,
+              ].filter(Boolean).join(' ') || '易微联未确认更改，请刷新后重试。'
           status.classList.toggle('text-danger', result.status !== 'verified')
         })
       })
@@ -1153,8 +1646,7 @@
         const previous = firmwareResults.get(device.id)
         if (previous?.status !== 'pending') firmwareResults.delete(device.id)
         resetFirmwareConfirmation()
-        cloudAction('cloudFirmwareStatus', 'Checking firmware…', async () => {
-          firmwareResults.delete(device.id)
+        cloudAction('cloudFirmwareStatus', '正在检查固件版本…', async () => {
           const result = previous?.status === 'pending'
             ? await managementRequest('/getFirmwareStatus', { id: device.id, version: previous.latestVersion })
             : await managementRequest('/checkDeviceFirmware', { id: device.id })
@@ -1166,7 +1658,7 @@
         const device = selectedCloudDevice()
         const result = firmwareResults.get(device?.id)
         if (!result?.available || !result.online || !device.canUpgrade) return
-        field('firmwareConfirmationText').textContent = `Upgrade ${device.name || device.id} from ${result.currentVersion || 'unknown'} to ${result.latestVersion}?`
+        field('firmwareConfirmationText').textContent = `将「${device.name || device.id}」从 ${result.currentVersion || '未知版本'} 升级到 ${result.latestVersion}？`
         field('firmwareConfirmation').hidden = false
         field('cancelCloudFirmware').focus()
       })
@@ -1180,7 +1672,7 @@
         if (cloudBusy || field('firmwareConfirmation').hidden || !result?.available || !result.online || !device.canUpgrade) return
         resetFirmwareConfirmation()
         field('checkCloudFirmware').focus()
-        cloudAction('cloudFirmwareStatus', 'Requesting firmware upgrade…', async () => {
+        cloudAction('cloudFirmwareStatus', '正在提交固件升级请求…', async () => {
           firmwareResults.delete(device.id)
           const updated = await managementRequest('/upgradeDeviceFirmware', { id: device.id, version: result.latestVersion })
           firmwareResults.set(device.id, updated)
@@ -1191,17 +1683,27 @@
         ssid: field('pairingSsid').value,
         password: field('pairingPassword').value,
       })
+      const pairingAction = (statusId, message, action) => {
+        field(statusId).classList.remove('text-success')
+        return cloudAction(statusId, message, action)
+      }
+      const pairingError = (id, message) => {
+        const status = field(id)
+        status.classList.remove('text-success')
+        status.classList.add('text-danger')
+        status.textContent = message
+      }
       const validateWifiInput = () => {
         const { ssid, password } = wifiCredentials()
         const bytes = value => new TextEncoder().encode(value).length
         const control = /[\p{Cc}\p{Cs}]/u
         if (!ssid || bytes(ssid) > 32 || control.test(ssid)) {
-          field('pairingStatus').textContent = 'Enter a network name containing 1–32 UTF-8 bytes.'
+          pairingError('pairingStatus', '请输入有效的 Wi-Fi 名称（1–32 字节）。')
           field('pairingSsid').focus()
           return false
         }
         if (control.test(password) || (password && !/^[0-9a-f]{64}$/i.test(password) && (bytes(password) < 8 || bytes(password) > 63))) {
-          field('pairingStatus').textContent = 'Enter an 8–63 byte Wi-Fi password, 64 hexadecimal digits, or leave it empty for an open network.'
+          pairingError('pairingStatus', '请输入 8–63 字节的 Wi-Fi 密码或 64 位十六进制密码。开放式网络可留空。')
           field('pairingPassword').focus()
           return false
         }
@@ -1209,21 +1711,40 @@
       }
       const pairingFeedback = (result) => {
         const verified = result.status === 'verified' && result.online === true
+        const lanVerified = result.status === 'verifiedLan' && result.lanReachable === true
+        const registrationVerified = ['verified', 'alreadyRegistered'].includes(result.registration || result.registrationStatus)
         pairingAttempt.submitted = true
         pairingAttempt.retry = pairingMode() === 'ap' && ['notSent', 'rejected'].includes(result.provisioning) && result.registration === 'verified'
-        field('pairingStatus').textContent = result.message || (verified ? 'Device paired and online.' : 'Pairing has been requested. Check the device connection.')
-        field('pairingStatus').classList.toggle('text-danger', result.provisioning === 'rejected')
+        pairingRegistrationComplete = verified || lanVerified || registrationVerified
+        const status = field('pairingStatus')
+        if (verified) {
+          status.textContent = '配对成功。设备已添加到易微联账号，且已确认在线。'
+        } else if (lanVerified) {
+          status.textContent = '已添加设备，局域网连接已确认。易微联云端暂未确认在线，可继续检查连接。'
+        } else if (pairingAttempt.retry) {
+          status.textContent = result.provisioning === 'rejected'
+            ? '账号已注册设备，但配网配置被拒绝。请确认家庭 Wi-Fi 密码后重试。'
+            : '账号已注册设备。请确认设备临时热点连接，再重试配网。'
+        } else if (registrationVerified && result.provisioning === 'rejected') {
+          status.textContent = '设备已注册到账号，但拒绝了联网配置。请检查设备状态后再尝试。'
+        } else if (registrationVerified) {
+          status.textContent = '设备已注册到易微联账号。联网状态尚未确认，请保持设备通电并检查连接。'
+        } else {
+          status.textContent = '尚未确认配对结果，请先检查设备与账号的连接状态，再尝试重新配对。'
+        }
+        status.classList.toggle('text-danger', result.provisioning === 'rejected')
+        status.classList.toggle('text-success', verified || lanVerified)
       }
-      field('detectPairingDevice').addEventListener('click', () => {
+      field('detectPairingDevice').addEventListener('click', async () => {
         const mode = pairingMode()
         if (mode === 'ble') {
-          pairingAttempt = null
-          replaceOptions(field('bleDeviceSelect'), [])
-          cloudAction('pairingStatus', 'Scanning for nearby Bluetooth pairing devices…', async (status) => {
+          clearPairingAttempt()
+          field('registrationName').value = ''
+          await pairingAction('pairingStatus', '正在扫描附近处于配对模式的蓝牙设备…', async (status) => {
             const result = await managementRequest('/scanBleDevices')
             pairingAttempt = { ...result, mode }
             replaceOptions(field('bleDeviceSelect'), [
-              { value: '', label: 'Select a detected device' },
+              { value: '', label: '请选择设备' },
               ...result.devices.map(device => ({ value: device.id, label: device.name })),
             ])
             if (result.devices.length === 1) {
@@ -1231,35 +1752,45 @@
               pairingAttempt.deviceId = result.devices[0].id
             }
             status.textContent = result.devices.length
-              ? 'Select the device, fill in the Wi-Fi settings and choose its account location.'
-              : 'No Bluetooth pairing devices found. Put the target device close to the Homebridge host and scan again.'
+              ? '发现 ' + result.devices.length + ' 台设备。请选中目标设备并填写家庭 Wi-Fi 信息。'
+              : '未发现蓝牙配对设备。请检查设备是否处于配对模式并靠近蓝牙主机，再扫描一次。'
           })
+          if (pairingAttempt?.devices.length) {
+            field(pairingAttempt.deviceId ? 'pairingSsid' : 'bleDeviceSelect').focus()
+          }
           return
         }
         if (pairingAttempt) {
           clearPairingAttempt()
+          field('registrationName').value = ''
           updateCloudControls()
-          field('pairingSsid').focus()
-          return
+          if (mode === 'quick') {
+            field('pairingStatus').textContent = '准备另一台设备并重新输入 Wi-Fi 密码，然后点击发现设备。'
+            field('pairingSsid').focus()
+            return
+          }
         }
-        if (mode === 'quick' && (!field('pairingSsid').value || !field('pairingBssid').value || !field('pairingInterface').value)) {
-          field('pairingStatus').textContent = 'Enter the 2.4 GHz Wi-Fi network, router BSSID and Homebridge interface.'
-          return
+        if (mode === 'quick') {
+          if (!validateWifiInput()) return
+          if (!field('pairingBssid').value.trim() || !field('pairingInterface').value) {
+            pairingError('pairingStatus', '请选择 2.4 GHz Wi-Fi 路由器 BSSID 和 Homebridge 网络接口。')
+            field(!field('pairingBssid').value.trim() ? 'pairingBssid' : 'pairingInterface').focus()
+            return
+          }
         }
-        if (mode === 'quick' && !validateWifiInput()) return
         const request = mode === 'quick'
           ? { ...wifiCredentials(), bssid: field('pairingBssid').value.trim(), localAddress: field('pairingInterface').value }
           : {}
-        cloudAction('pairingStatus', mode === 'quick' ? 'Broadcasting setup information. Waiting for the device…' : 'Reading the device’s pairing identity…', async (status) => {
+        await pairingAction('pairingStatus', mode === 'quick' ? '正在广播配网信息，等待目标设备响应…' : '正在读取热点设备身份…', async (status) => {
           try {
             const result = await managementRequest(mode === 'quick' ? '/detectQuickWifi' : '/detectCompatibleWifi', request)
             pairingAttempt = { ...result, mode }
-            status.textContent = 'Detected device ' + result.deviceId + (result.address ? ' at ' + result.address : '') + '. Confirm its identity, name and destination before pairing.'
-            field('registrationName').focus()
+            status.textContent = '设备已发现。请确认设备 ID ' + result.deviceId + '，然后填写设备信息。'
           } finally {
             if (mode === 'quick') field('pairingPassword').value = ''
           }
         })
+        if (pairingAttempt?.deviceId) field(mode === 'ap' ? 'pairingSsid' : 'registrationName').focus()
       })
       field('bleDeviceSelect').addEventListener('change', () => {
         if (pairingAttempt?.mode === 'ble') {
@@ -1269,7 +1800,7 @@
       })
       field('checkPairingStatus').addEventListener('click', () => {
         if (!pairingAttempt) return
-        cloudAction('pairingStatus', 'Checking device connection…', async (status) => {
+        pairingAction('pairingStatus', '正在检查设备连接…', async (status) => {
           const id = pairingAttempt.deviceId
           if (pairingAttempt.mode === 'ap') {
             const result = await managementRequest('/getCompatibleWifiStatus', { pairingToken: pairingAttempt.pairingToken, deviceId: id })
@@ -1282,8 +1813,13 @@
           await refreshCloudInventory(id)
           if (pairingAttempt.mode === 'quick') {
             const device = cloudInventory.devices.find(row => row.id === id)
-            status.textContent = device?.owned && device.online
-              ? 'Device ' + id + ' is online in this eWeLink account.' : 'Device ' + id + ' has not reported online. Keep it powered and check again.'
+            pairingRegistrationComplete = device?.owned === true
+            if (device?.owned && device.online) {
+              status.classList.add('text-success')
+              status.textContent = '配对成功。设备 ' + id + ' 已在易微联账号中上线。'
+            } else {
+              status.textContent = '设备 ' + id + ' 尚未确认在线。请保持通电后再次检查。'
+            }
           }
         })
       })
@@ -1297,7 +1833,7 @@
           link.click()
           setTimeout(() => URL.revokeObjectURL(url), 1000)
         } catch {
-          field('registrationStatus').textContent = 'Could not download the pairing helper.'
+          pairingError('registrationStatus', '无法下载配网助手，请稍后重试。')
         }
       })
       field('pairingGateway').addEventListener('change', () => {
@@ -1308,33 +1844,34 @@
       field('prepareGatewayPairing').addEventListener('click', () => {
         const gateway = selectedGateway()
         if (!gateway?.supported) return
-        cloudAction('gatewayPairingStatus', 'Preparing gateway pairing…', async (status) => {
+        pairingAction('gatewayPairingStatus', '正在准备网关配对…', async (status) => {
           const result = await managementRequest('/startZigbeePairing', {
             gatewayId: gateway.id,
             method: field('pairingGatewayMethod').value,
           })
           gatewayAttempt = result
           if (result.portalUrl) field('openGatewayPairing').href = result.portalUrl
-          status.textContent = result.instructions?.join(' ') || 'Open the gateway’s local pairing page.'
+          status.textContent = gatewayInstructions(result)
         })
       })
       field('authorizeGatewayPairing').addEventListener('click', () => {
         if (!gatewayAttempt) return
-        cloudAction('gatewayPairingStatus', 'Waiting for gateway authorization…', async (status) => {
+        pairingAction('gatewayPairingStatus', '正在等待网关授权…', async (status) => {
           const result = await managementRequest('/authorizeZigbeePairing', { sessionId: gatewayAttempt.sessionId })
           gatewayAttempt = { ...gatewayAttempt, ...result }
-          status.textContent = result.instructions?.join(' ') || 'Confirm authorization on the NSPanel Pro.'
+          status.textContent = gatewayInstructions(gatewayAttempt)
         })
       })
       field('checkGatewayPairing').addEventListener('click', () => {
         if (!gatewayAttempt) return
-        cloudAction('gatewayPairingStatus', 'Looking for the newly paired devices…', async (status) => {
+        pairingAction('gatewayPairingStatus', '正在查找新配对的设备…', async (status) => {
           const result = await managementRequest('/getZigbeePairingStatus', { sessionId: gatewayAttempt.sessionId })
           if (result.status === 'found') {
-            status.textContent = 'New account devices found: ' + result.devices.map(device => (device.name || device.id) + ' (' + device.id + ')').join(', ')
+            status.classList.add('text-success')
+            status.textContent = '发现新设备：'  + result.devices.map(device => (device.name || device.id) + ' (' + device.id + ')').join(', ')
             await refreshCloudInventory(result.devices[0]?.id)
           } else {
-            status.textContent = result.status === 'expired' ? 'Pairing session expired. Start a new session if necessary.' : 'No new child device reported by this gateway yet. Keep the child close to the gateway.'
+            status.textContent = result.status === 'expired' ? '配对会话已过期，请重新开始。' : '尚未发现新的子设备。请保持设备在网关附近并再次检查。'
           }
           if (result.status === 'expired') {
             await managementRequest('/cancelZigbeePairing', { sessionId: gatewayAttempt.sessionId }).catch(() => undefined)
@@ -1344,22 +1881,26 @@
       })
       field('cancelGatewayPairing').addEventListener('click', () => {
         if (!gatewayAttempt) return
-        cloudAction('gatewayPairingStatus', 'Finishing the pairing session…', async (status) => {
+        pairingAction('gatewayPairingStatus', '正在结束配对会话…', async (status) => {
           const result = await managementRequest('/cancelZigbeePairing', { sessionId: gatewayAttempt.sessionId })
           clearGatewayAttempt()
-          status.textContent = result.message || 'Tracking stopped. Close the pairing window on the gateway if it is still open.'
+          status.textContent = {
+            'NSPanel Pro pairing mode has stopped.': 'NSPanel Pro 配对模式已结束。',
+            'NSPanel Pro authorization was cancelled.': 'NSPanel Pro 授权已取消。',
+            'Could not confirm pairing mode stopped. Close it on the NSPanel Pro or allow its pairing window to end.': '无法确认网关已结束配对，请在 NSPanel Pro 面板关闭配对，或等待配对窗口结束。',
+          }[result.message] || '已停止会话追踪。如网关仍处于配对模式，请在网关网页结束配对或等待配对窗口关闭。'
         })
       })
       field('registerDeviceForm').addEventListener('submit', event => {
         event.preventDefault()
         if (cloudBusy) return
         const kind = pairingMode()
-        if (kind === 'zigbee') return
+        if (!kind || kind === 'zigbee') return
         const name = field('registrationName').value.trim()
         const familyId = field('registrationFamily').value
         const roomId = field('registrationRoom').value
         if (!name || new TextEncoder().encode(name).length > 160 || /[\p{Cc}\p{Cs}]/u.test(name)) {
-          field('registrationStatus').textContent = 'Enter a name containing 1–160 UTF-8 bytes.'
+          pairingError('registrationStatus', '请输入有效的设备名称（1–160 字节）。')
           field('registrationName').focus()
           return
         }
@@ -1369,18 +1910,18 @@
           const id = pairingAttempt.deviceId
           const request = { ...target, ...wifiCredentials(), scanToken: pairingAttempt.scanToken, deviceId: id }
           pairingAttempt.submitted = true
-          cloudAction('pairingStatus', 'Authenticating the device and connecting it to Wi-Fi…', async () => {
+          pairingAction('pairingStatus', '正在验证蓝牙设备身份并连接 Wi-Fi…', async () => {
             try {
               const result = await managementRequest('/pairBleDevice', request)
               pairingFeedback(result)
               await refreshCloudInventory(id)
             } catch (error) {
-              field('pairingStatus').textContent = error.message + ' Check the account status before rescanning.'
-              field('pairingStatus').classList.add('text-danger')
+              pairingError('pairingStatus', '配对未确认：' + error.message + '。请先检查设备账号状态，再扫描。')
             } finally {
               field('pairingPassword').value = ''
             }
           })
+          field('pairingStatus').focus()
           return
         }
         if (kind === 'quick' || kind === 'ap') {
@@ -1392,18 +1933,18 @@
             : { ...target, ...wifiCredentials(), pairingToken: pairingAttempt.pairingToken, deviceId: id }
           pairingAttempt.submitted = true
           pairingAttempt.retry = false
-          cloudAction('pairingStatus', 'Registering the detected device and configuring its cloud connection…', async () => {
+          pairingAction('pairingStatus', '正在注册设备并配置云端连接…', async () => {
             try {
               const result = await managementRequest(kind === 'quick' ? '/pairQuickWifi' : '/pairCompatibleWifi', request)
               pairingFeedback(result)
               await refreshCloudInventory(id)
             } catch (error) {
-              field('pairingStatus').textContent = error.message + ' Check the connection before retrying.'
-              field('pairingStatus').classList.add('text-danger')
+              pairingError('pairingStatus', '配对未确认：' + error.message + '。请先检查连接再重试。')
             } finally {
               field('pairingPassword').value = ''
             }
           })
+          field('pairingStatus').focus()
           return
         }
         const request = { kind, ...target }
@@ -1416,59 +1957,33 @@
             const inspected = JSON.parse(field('pairingTransfer').value)
             Object.assign(request, { deviceId: inspected.deviceId, chipId: inspected.chipId, digest: inspected.digest })
           } catch {
-            field('registrationStatus').textContent = 'Paste the complete registration JSON from the pairing helper.'
+            pairingError('registrationStatus', '请粘贴配网助手获取的完整注册 JSON。')
             return
           }
         } else {
           request.qrCode = field('registrationQr').value.trim()
         }
-        cloudAction('registrationStatus', 'Registering device…', async (status) => {
+        pairingAction('registrationStatus', '正在注册设备到易微联账号…', async (status) => {
           const result = await managementRequest(kind === 'helper' ? '/registerWifiFromHelper' : '/addDevice', request)
+          pairingRegistrationComplete = ['verified', 'alreadyRegistered'].includes(result.status)
           if (kind === 'helper') {
-            status.textContent = 'Device ' + request.deviceId + ' is registered. Reconnect the computer to its hotspot and run the helper in provision mode using region ' + result.region + '. Return here and refresh to verify the device is online.'
+            status.textContent = '设备 ' + request.deviceId + ' 已注册。电脑重新连接同一设备的热点，使用地区 ' + result.region + ' 执行配网助手的 provision 命令，再返回设备列表刷新并验证在线状态。'
             field('pairingTransfer').value = ''
           } else {
             field('registrationDigest').value = ''
             field('registrationQr').value = ''
-            status.textContent = result.message || 'Device registration verified in eWeLink.'
+            status.textContent = pairingRegistrationComplete
+              ? '设备已添加到易微联账号。可前往设备列表检查在线状态。'
+              : '注册请求已接受，尚未确认结果。请刷新设备列表检查。'
+            status.classList.toggle('text-success', pairingRegistrationComplete)
           }
           try {
             await refreshCloudInventory(result.devices?.[0]?.deviceId)
           } catch {
-            status.textContent += ' Refresh Devices to see the latest account inventory.'
+            status.textContent += ' 请刷新设备列表以获取最新账号设备。'
           }
         })
       })
-      updateCloudControls()
-      showIntro = () => {
-        homebridge.disableSaveButton?.()
-        const introContinue = document.getElementById('introContinue')
-        introContinue.addEventListener('click', () => {
-          homebridge.showSpinner()
-          document.getElementById('pageIntro').style.display = 'none'
-          document.getElementById('menuWrapper').style.display = 'inline-flex'
-          showSettings()
-          homebridge.hideSpinner()
-        })
-        document.getElementById('pageIntro').style.display = 'block'
-      }
-      showDevices = async () => {
-        homebridge.showSpinner()
-        // The save button stays enabled here so entries staged by the picker
-        // buttons can be saved without switching back to the Settings tab
-        homebridge.enableSaveButton?.()
-        homebridge.hideSchemaForm()
-        document.getElementById('menuHome').classList.remove('btn-elegant')
-        document.getElementById('menuHome').classList.add('btn-primary')
-        document.getElementById('menuDevices').classList.add('btn-elegant')
-        document.getElementById('menuDevices').classList.remove('btn-primary')
-        document.getElementById('menuSettings').classList.remove('btn-elegant')
-        document.getElementById('menuSettings').classList.add('btn-primary')
-        document.getElementById('pageSupport').style.display = 'none'
-        document.getElementById('pageDevices').style.display = 'block'
-        await loadCloudInstances()
-        await refreshCachedAccessories()
-      }
       const refreshCachedAccessories = async () => {
         const configured = []
         for (const config of await getConfigBlocks()) {
@@ -1479,161 +1994,199 @@
           }
         }
         const { accessories: cachedAccessories, devices } = await homebridge.request('/getDeviceDirectory', configured)
-        const accountNames = new Map(cloudInventory.devices.map(device => [device.id, device.name]))
-        for (const device of devices) {
-          if (accountNames.get(device.id)) device.name = accountNames.get(device.id)
+        const directory = new Map(devices.map(device => [device.id, device]))
+        for (const accountDevice of cloudInventory.devices) {
+          const existing = directory.get(accountDevice.id)
+          if (existing) existing.name = accountDevice.name || existing.name
+          else directory.set(accountDevice.id, { id: accountDevice.id, name: accountDevice.name })
         }
-        const body = document.getElementById('networkDevices')
+        const body = field('networkDevices')
         body.replaceChildren()
-        for (const device of devices.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id))) {
+        const sorted = [...directory.values()].sort((a, b) => deviceCollator.compare(a.name || a.id, b.name || b.id))
+        for (const device of sorted) {
           const row = body.insertRow()
-          for (const value of [device.name, device.id, device.ip, device.mac]) {
-            row.insertCell().textContent = value || '—'
+          row.dataset.deviceId = device.id
+          const values = [device.name, device.id, device.ip, device.mac]
+          const labels = ['名称', '设备 ID', 'IP 地址', 'MAC 地址']
+          for (const [index, value] of values.entries()) {
+            const cell = row.insertCell()
+            cell.dataset.label = labels[index]
+            cell.textContent = value || '—'
           }
         }
         if (!body.rows.length) {
           const cell = body.insertRow().insertCell()
           cell.colSpan = 4
-          cell.textContent = 'No devices found.'
+          cell.textContent = '暂无设备网络信息。'
         }
-        if (cachedAccessories.length > 0) {
-          cachedAccessories.sort((a, b) => {
-            return a.displayName.toLowerCase() > b.displayName.toLowerCase()
-              ? 1
-              : b.displayName.toLowerCase() > a.displayName.toLowerCase()
-              ? -1
-              : 0
-          })
+        field('networkStatus').textContent = sorted.length ? '已知设备：' + sorted.length + ' 台' : '暂未发现设备。'
+        pickerAccessories = cachedAccessories.sort((a, b) => deviceCollator.compare(a.displayName, b.displayName))
+        if (cloudInventoryLoaded) {
+          renderDeviceRows()
+          const selected = selectedCloudDevice()
+          if (selected) renderCloudSummary(selected)
         }
-        pickerAccessories = cachedAccessories
         if (Object.keys(pickerUiidMap).length === 0) {
           try {
             pickerUiidMap = await homebridge.request('/getUiidMap')
-          } catch (err) {
-            // Without the map every added device falls back to singleDevices,
-            // which still works because the platform merges all the arrays
-            pickerUiidMap = {}
+          } catch {
+            // Fall back to singleDevices when the type mapping is unavailable.
           }
         }
-        const deviceSelect = document.getElementById('deviceSelect')
+        const deviceSelect = field('deviceSelect')
         const previous = deviceSelect.value
-        deviceSelect.innerHTML = ''
-        cachedAccessories.forEach(a => {
-          const option = document.createElement('option')
-          option.text = a.displayName
-          option.value = a.context.hbDeviceId
-          deviceSelect.add(option)
-        })
-        showDeviceInfo = async hbDeviceId => {
-          homebridge.showSpinner()
-          const thisAcc = cachedAccessories.find(x => x.context.hbDeviceId === hbDeviceId)
-          const context = thisAcc.context
-          document.getElementById('displayName').textContent = thisAcc.displayName
-          document.getElementById('reachableWAN').innerHTML = context.reachableWAN
-            ? '<i class="fas fa-circle mr-1 green-text"></i> Online'
-            : '<i class="fas fa-circle mr-1 red-text"></i> Offline'
-          document.getElementById('reachableLAN').innerHTML = context.reachableLAN
-            ? '<i class="fas fa-circle mr-1 green-text"></i> Online'
-            : '<i class="fas fa-circle mr-1 red-text"></i> Offline'
-          document.getElementById('lanIP').textContent = context.ip || 'N/A'
-          document.getElementById('hbDeviceId').textContent = context.hbDeviceId || 'N/A'
-          document.getElementById('eweDeviceId').textContent = context.eweDeviceId || 'N/A'
-          document.getElementById('eweBrandName').textContent = context.eweBrandName || 'N/A'
-          document.getElementById('eweFirmware').textContent = context.firmware || 'N/A'
-          document.getElementById('eweMacAddress').textContent = context.macAddress || 'N/A'
-          document.getElementById('eweModel').textContent =
-            (context.eweModel || 'N/A') + ' (' + (context.eweUIID || 'N/A') + ')'
-          document.getElementById('eweShared').textContent = context.eweShared ? 'Yes' : 'No'
-          const logo = document.getElementById('imgIcon')
-          logo.replaceChildren()
-          if (context.eweBrandLogo) {
-            const image = document.createElement('img')
-            image.src = context.eweBrandLogo
-            image.width = 150
-            image.alt = ''
-            logo.append(image)
+        replaceOptions(deviceSelect, pickerAccessories.map(accessory => ({
+          value: accessory.context.hbDeviceId,
+          label: accessory.displayName,
+        })))
+        const showDeviceInfo = async hbDeviceId => {
+          const accessory = pickerAccessories.find(x => x.context.hbDeviceId === hbDeviceId)
+          if (!accessory) return
+          const context = accessory.context
+          field('displayName').textContent = accessory.displayName
+          for (const [id, online] of [['reachableWAN', context.reachableWAN], ['reachableLAN', context.reachableLAN]]) {
+            const indicator = document.createElement('span')
+            indicator.className = online ? 'ew-indicator is-online' : 'ew-indicator'
+            indicator.textContent = online ? '在线' : '离线'
+            field(id).replaceChildren(indicator)
           }
-          document.getElementById('deviceTable').style.display = 'inline-table'
+          const details = {
+            lanIP: context.ip,
+            hbDeviceId: context.hbDeviceId,
+            eweDeviceId: context.eweDeviceId,
+            eweBrandName: context.eweBrandName,
+            eweFirmware: context.firmware,
+            eweMacAddress: context.macAddress,
+            eweModel: [context.eweModel, context.eweUIID ? '(' + context.eweUIID + ')' : ''].filter(Boolean).join(' '),
+            eweShared: context.eweShared ? '是' : '否',
+          }
+          for (const [id, value] of Object.entries(details)) field(id).textContent = value || '—'
+          field('deviceTable').style.display = 'table'
           const configBlocks = await getConfigBlocks()
+          if (deviceSelect.value !== hbDeviceId) return
           const configEntry = findInConfig(configBlocks[0], context.eweDeviceId)
           setConfigButton(!!configEntry)
           setHideControl(!!(configEntry && configBlocks[0][configEntry.key][configEntry.index].ignoreDevice))
-          document.getElementById('configActionList').style.display = 'block'
-          homebridge.hideSpinner()
+          field('configActionList').style.display = 'block'
         }
-        deviceSelect.onchange = event => showDeviceInfo(event.target.value)
-        deviceSelect.disabled = !cachedAccessories.length
-        if (cachedAccessories.length > 0) {
-          if (cachedAccessories.some(acc => acc.context.hbDeviceId === previous)) deviceSelect.value = previous
+        deviceSelect.onchange = event => showDeviceInfo(event.target.value).catch(error => {
+          homebridge.toast.error(error.message, '无法读取配件配置')
+        })
+        deviceSelect.disabled = !pickerAccessories.length
+        if (pickerAccessories.length > 0) {
+          if (pickerAccessories.some(acc => acc.context.hbDeviceId === previous)) deviceSelect.value = previous
           await showDeviceInfo(deviceSelect.value)
         } else {
-          const option = document.createElement('option')
-          option.text = 'No Devices'
-          deviceSelect.add(option)
-          document.getElementById('deviceTable').style.display = 'none'
-          document.getElementById('configActionList').style.display = 'none'
+          replaceOptions(deviceSelect, [{ value: '', label: '暂无已导入配件' }])
+          field('deviceTable').style.display = 'none'
+          field('configActionList').style.display = 'none'
         }
-        homebridge.hideSpinner()
       }
-      showSupport = () => {
-        homebridge.showSpinner()
-        homebridge.disableSaveButton?.()
-        homebridge.hideSchemaForm()
-        document.getElementById('menuHome').classList.add('btn-elegant')
-        document.getElementById('menuHome').classList.remove('btn-primary')
-        document.getElementById('menuDevices').classList.remove('btn-elegant')
-        document.getElementById('menuDevices').classList.add('btn-primary')
-        document.getElementById('menuSettings').classList.remove('btn-elegant')
-        document.getElementById('menuSettings').classList.add('btn-primary')
-        document.getElementById('pageSupport').style.display = 'block'
-        document.getElementById('pageDevices').style.display = 'none'
-        homebridge.hideSpinner()
+      const tabs = {
+        devices: 'menuDevices',
+        pairing: 'menuPairing',
+        network: 'menuNetwork',
+        settings: 'menuSettings',
+        support: 'menuHome',
       }
-      showSettings = () => {
-        homebridge.showSpinner()
-        homebridge.enableSaveButton?.()
-        document.getElementById('menuHome').classList.remove('btn-elegant')
-        document.getElementById('menuHome').classList.add('btn-primary')
-        document.getElementById('menuDevices').classList.remove('btn-elegant')
-        document.getElementById('menuDevices').classList.add('btn-primary')
-        document.getElementById('menuSettings').classList.add('btn-elegant')
-        document.getElementById('menuSettings').classList.remove('btn-primary')
-        document.getElementById('pageSupport').style.display = 'none'
-        document.getElementById('pageDevices').style.display = 'none'
-        homebridge.showSchemaForm()
-        homebridge.hideSpinner()
+      let pageSequence = 0
+      const setPage = page => {
+        activePage = page
+        for (const [name, id] of Object.entries(tabs)) {
+          if (name === page) field(id).setAttribute('aria-current', 'page')
+          else field(id).removeAttribute('aria-current')
+        }
+        field('pageIntro').style.display = page === 'intro' ? 'block' : 'none'
+        field('menuWrapper').style.display = page === 'intro' ? 'none' : 'grid'
+        field('menuHome').hidden = page === 'intro'
+        field('pageDevices').style.display = ['devices', 'pairing'].includes(page) ? 'block' : 'none'
+        field('cloudDeviceWorkspace').hidden = page !== 'devices'
+        field('cloudOnboarding').hidden = page !== 'pairing'
+        field('cloudManagementHeading').textContent = page === 'pairing' ? '易微联账号' : '我的设备'
+        field('refreshCloudDevices').hidden = page === 'pairing'
+        field('pageNetwork').style.display = page === 'network' ? 'block' : 'none'
+        field('pageSupport').style.display = page === 'support' ? 'block' : 'none'
+        field('pageSettingsIntro').style.display = page === 'settings' ? 'block' : 'none'
+        if (page === 'settings') {
+          homebridge.showSchemaForm()
+        } else {
+          homebridge.hideSchemaForm()
+        }
+        if (page === 'intro') homebridge.disableSaveButton?.()
+        else homebridge.enableSaveButton?.()
       }
-      showDisabledBanner = () => {
-        document.getElementById('disabledBanner').style.display = 'block'
+      const refreshNetwork = async () => {
+        field('refreshNetwork').disabled = true
+        field('networkStatus').textContent = '正在读取连接信息…'
+        try {
+          await refreshCachedAccessories()
+        } catch (error) {
+          field('networkStatus').textContent = '无法读取连接信息，请重试。'
+        } finally {
+          field('refreshNetwork').disabled = false
+        }
       }
-      enablePlugin = async () => {
-        homebridge.showSpinner()
-        document.getElementById('disabledBanner').style.display = 'none'
-        currentConfig[0].disablePlugin = false
-        await homebridge.updatePluginConfig(currentConfig)
-        await homebridge.savePluginConfig()
-        homebridge.hideSpinner()
+      const openPage = async page => {
+        if (cloudBusy) return
+        const sequence = ++pageSequence
+        setPage(page)
+        if (page === 'network') {
+          await refreshNetwork()
+          return
+        }
+        if (!['devices', 'pairing'].includes(page)) return
+        await loadCloudInstances()
+        if (sequence !== pageSequence) return
+        if (!field('cloudAccountSelect').value) {
+          renderCloudDevice()
+          return
+        }
+        if (!cloudInventoryLoaded) {
+          await cloudAction(page === 'pairing' ? 'pairingLoadStatus' : 'cloudStatus', '正在加载账号设备…', () => refreshCloudInventory())
+        } else if (page === 'pairing') {
+          if (cloudInventory.homes.length) {
+            await cloudAction('pairingLoadStatus', '正在加载配对选项…', async status => {
+              await loadPairingOptions()
+              if (pairingMode() === 'zigbee') await loadGatewayOptions()
+              status.textContent = '账号已连接，可以选择配对方式。'
+            })
+          }
+        } else {
+          await refreshCachedAccessories().catch(() => undefined)
+        }
       }
-      menuHome.addEventListener('click', () => showSupport())
-      menuDevices.addEventListener('click', () => showDevices().catch(() => {
-        homebridge.hideSpinner()
-        homebridge.toast.error('Could not load the eWeLink device list.', 'My Devices')
-      }))
-      menuSettings.addEventListener('click', () => showSettings())
-      disabledEnable.addEventListener('click', () => enablePlugin())
+      for (const [page, id] of Object.entries(tabs)) {
+        field(id).addEventListener('click', () => {
+          void openPage(page).catch(error => homebridge.toast.error(error.message, '页面加载失败'))
+        })
+      }
+      field('refreshNetwork').addEventListener('click', refreshNetwork)
+      field('introContinue').addEventListener('click', () => void openPage('settings'))
+      field('disabledEnable').addEventListener('click', async () => {
+        field('disabledEnable').disabled = true
+        try {
+          const blocks = await getConfigBlocks()
+          blocks[0].disablePlugin = false
+          await homebridge.updatePluginConfig(blocks)
+          await homebridge.savePluginConfig()
+          field('disabledBanner').style.display = 'none'
+        } catch (error) {
+          homebridge.toast.error(error.message, '启用插件失败')
+        } finally {
+          field('disabledEnable').disabled = false
+        }
+      })
+      updateCloudControls()
       if (currentConfig.length) {
-        document.getElementById('menuWrapper').style.display = 'inline-flex'
-        showSettings()
-        if (currentConfig[0].disablePlugin) {
-          showDisabledBanner()
-        }
+        if (currentConfig[0].disablePlugin) field('disabledBanner').style.display = 'block'
+        await openPage(currentConfig[0].disablePlugin ? 'settings' : 'devices')
       } else {
         currentConfig.push({ name: 'eWeLink' })
         await homebridge.updatePluginConfig(currentConfig)
-        showIntro()
+        setPage('intro')
       }
     } catch (err) {
-      homebridge.toast.error(err.message, 'Error')
+      homebridge.toast.error(err.message, '操作失败')
     } finally {
       homebridge.hideSpinner()
     }
