@@ -1005,7 +1005,7 @@
           field('cloudDeviceRoom').value = device.roomId || ''
           if (field('cloudDeviceRoom').options[0]?.value === '') field('cloudDeviceRoom').options[0].disabled = true
           field('cloudEditHint').textContent = device.canRename || device.canMove
-            ? 'Changes apply immediately in eWeLink. The bridge may need to refresh to show the updated name or room.'
+            ? 'Names and rooms are verified in eWeLink. Provider names synchronize to the Homebridge device list.'
             : 'The provider does not allow editing this device from this account.'
           field('cloudImportHint').textContent = device.restartRequired
             ? 'New account device. Restart Homebridge to discover it if supported and enabled by the plugin configuration.'
@@ -1136,6 +1136,7 @@
           const index = cloudInventory.devices.findIndex(row => row.id === device.id)
           cloudInventory.devices[index] = { ...device, ...result.device }
           renderCloudInventory(cloudInventory, device.id)
+          await refreshCachedAccessories().catch(() => undefined)
           const outcomes = result.outcomes || {}
           status.textContent = result.status === 'verified'
             ? 'Changes saved and verified in eWeLink.'
@@ -1478,6 +1479,10 @@
           }
         }
         const { accessories: cachedAccessories, devices } = await homebridge.request('/getDeviceDirectory', configured)
+        const accountNames = new Map(cloudInventory.devices.map(device => [device.id, device.name]))
+        for (const device of devices) {
+          if (accountNames.get(device.id)) device.name = accountNames.get(device.id)
+        }
         const body = document.getElementById('networkDevices')
         body.replaceChildren()
         for (const device of devices.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id))) {

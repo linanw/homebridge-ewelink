@@ -90,7 +90,7 @@ function inventory(online = null) {
   }
 }
 
-function fixture({ metadata = factory, confirmation = 0, connected = 0, dispatch = 0, identity = id } = {}) {
+function fixture({ metadata = factory, confirmation = 0, connected = 0, dispatch = 0, identity = id, cloudOnline = true, lanReachable = false } = {}) {
   let challenge
   let account = inventory()
   const exchange = vi.fn(async (command, payload, options) => {
@@ -124,7 +124,7 @@ function fixture({ metadata = factory, confirmation = 0, connected = 0, dispatch
         expect(payload.readUInt16LE()).toBe(payload.length - 2)
         expect(payload.subarray(2).toString()).toBe('https://as-api.coolkit.cc:8080/api/user/device/update')
         if (dispatch === 0) {
-          account = inventory(true)
+          account = inventory(cloudOnline)
         }
         return Buffer.from([dispatch])
       default:
@@ -145,6 +145,7 @@ function fixture({ metadata = factory, confirmation = 0, connected = 0, dispatch
     client,
     transport,
     factory: async () => metadata,
+    getLanReachability: () => lanReachable,
   })
   return { pairing, transport, exchange, close }
 }
@@ -211,6 +212,17 @@ describe('bluetooth-assisted eWeLink Wi-Fi pairing', () => {
       online: false,
       registration: 'verified',
       provisioning: 'rejected',
+    })
+  })
+
+  it('reports verified local reachability while cloud presence is still pending', async () => {
+    const result = await pair(fixture({ cloudOnline: false, lanReachable: true }).pairing)
+    expect(result).toMatchObject({
+      status: 'verifiedLan',
+      online: false,
+      lanReachable: true,
+      registration: 'verified',
+      provisioning: 'accepted',
     })
   })
 })

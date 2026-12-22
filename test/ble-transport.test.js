@@ -43,7 +43,7 @@ function responseFrame(command, payload) {
   return Buffer.concat([header, payload])
 }
 
-function fixture({ malformedService = false, response = true, onStart, alreadyConnected = false } = {}) {
+function fixture({ malformedService = false, response = true, onStart, onWrite, alreadyConnected = false } = {}) {
   const objects = {
     [adapterPath]: {
       'org.bluez.Adapter1': {
@@ -67,6 +67,7 @@ function fixture({ malformedService = false, response = true, onStart, alreadyCo
   bus.name = ':1.99'
   bus.disconnect = vi.fn()
   const writes = []
+  const writeTimes = []
   const changed = (path, iface, changes, sender = owner) => bus.emit('message', {
     type: dbus.MessageType.SIGNAL,
     sender,
@@ -74,6 +75,9 @@ function fixture({ malformedService = false, response = true, onStart, alreadyCo
     interface: properties,
     member: 'PropertiesChanged',
     body: [iface, changes],
+  })
+  const notify = chunk => changed(selectedRx, characteristic, {
+    Value: variant('ay', chunk),
   })
   bus.call = vi.fn(async (message) => {
     const reply = body => ({ body })
@@ -156,6 +160,8 @@ function fixture({ malformedService = false, response = true, onStart, alreadyCo
         expect(options.type.value).toBe('command')
         expect(bytes.length).toBeLessThanOrEqual(20)
         writes.push(Buffer.from(bytes))
+        writeTimes.push(performance.now())
+        onWrite?.(Buffer.from(bytes), notify)
         const packet = Buffer.concat(writes)
         if (response && packet.length >= 4 + packet.readUInt16LE(2)) {
           const notify = Buffer.concat([
@@ -190,7 +196,14 @@ function fixture({ malformedService = false, response = true, onStart, alreadyCo
     },
   })
   const calls = member => bus.call.mock.calls.filter(([message]) => message.member === member).map(([message]) => message)
-  return { transport, writes, calls, bus }
+  return {
+    transport,
+    writes,
+    writeTimes,
+    calls,
+    bus,
+    notify,
+  }
 }
 
 describe('blueZ BLE provisioning transport', () => {
@@ -230,7 +243,7 @@ describe('blueZ BLE provisioning transport', () => {
   })
 
   it('frames little-endian writes in <=20-byte chunks and reconstructs only the matching fragmented response', async () => {
-    const { transport, writes, calls, bus } = fixture()
+    const { transport, writes, writeTimes, calls, bus } = fixture()
     try {
       const [selected] = await transport.scan({ durationMs: 250 })
       const connection = await transport.connect(selected)
@@ -238,6 +251,9 @@ describe('blueZ BLE provisioning transport', () => {
       const reply = await connection.exchange(0x1234, payload, { responseCmd: 0x1235 })
       expect(reply.toString()).toBe('verified reply')
       expect(writes.map(chunk => chunk.length)).toEqual([20, 20, 9])
+      expect(writeTimes[1] - writeTimes[0]).toBeGreaterThanOrEqual(55)
+      expect(writeTimes[2] - writeTimes[1]).toBeGreaterThanOrEqual(55)
+      expect(performance.now() - writeTimes[2]).toBeGreaterThanOrEqual(55)
       expect(Buffer.concat(writes)).toEqual(responseFrame(0x1234, payload))
       expect(calls('Connect')[0].path).toBe(selectedPath)
       expect(calls('StartNotify')[0].path).toBe(selectedRx)
@@ -249,6 +265,39 @@ describe('blueZ BLE provisioning transport', () => {
       await transport.close()
     }
     expect(bus.disconnect).toHaveBeenCalledOnce()
+  })
+
+  it('retains trailing notification fragments between commands without accepting stale or unsolicited replies', async () => {
+    const staleResponse = responseFrame(4, Buffer.from('stale response'))
+    const unsolicited = responseFrame(99, Buffer.from('unsolicited'))
+    const { transport, notify } = fixture({
+      response: false,
+      onWrite(bytes, notify) {
+        if (bytes.readUInt16LE(0) === 1) {
+          notify(Buffer.concat([
+            responseFrame(2, Buffer.from('first reply')),
+            unsolicited,
+            staleResponse.subarray(0, 3),
+          ]))
+        } else {
+          notify(Buffer.concat([
+            staleResponse.subarray(5),
+            responseFrame(4, Buffer.from('second reply')),
+          ]))
+        }
+      },
+    })
+    try {
+      const [selected] = await transport.scan({ durationMs: 250 })
+      const connection = await transport.connect(selected)
+      expect((await connection.exchange(1, Buffer.alloc(0), { responseCmd: 2 })).toString()).toBe('first reply')
+      // The unsolicited frame continues outside the first exchange, then its
+      // final fragment shares a notification with the actual second response.
+      notify(staleResponse.subarray(3, 5))
+      expect((await connection.exchange(3, Buffer.alloc(0), { responseCmd: 4 })).toString()).toBe('second reply')
+    } finally {
+      await transport.close()
+    }
   })
 
   it('does not disconnect an existing connection when BlueZ reports a simultaneous connect', async () => {

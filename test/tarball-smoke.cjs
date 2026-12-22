@@ -164,6 +164,17 @@ async function testManagement(plugin, storage, bridgePort) {
     assert.deepEqual(edited.outcomes, { name: 'verified', roomId: 'verified' })
     assert.equal(edited.device.name, 'New fixture meter')
     assert.equal(edited.device.roomId, 'room2')
+    let synchronized
+    for (let attempt = 0; attempt < 25; attempt++) {
+      synchronized = await call('/getDeviceDirectory', [])
+      if (synchronized.devices.find(device => device.id === deviceId)?.name === edited.device.name
+        && synchronized.accessories.some(accessory => accessory.context.eweDeviceId === deviceId && accessory.displayName === edited.device.name)) {
+        break
+      }
+      await delay(200)
+    }
+    assert.equal(synchronized.devices.find(device => device.id === deviceId)?.name, edited.device.name)
+    assert.ok(synchronized.accessories.some(accessory => accessory.context.eweDeviceId === deviceId && accessory.displayName === edited.device.name))
     const checked = await request('/checkDeviceFirmware', { id: deviceId })
     assert.equal(checked.status, 'available')
     assert.equal(checked.latestVersion, '2.0.0')

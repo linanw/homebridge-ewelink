@@ -66,3 +66,46 @@ it('lists physical IDs across current bridge caches and keeps configuration secr
     await rm(storage, { recursive: true, force: true })
   }
 })
+
+it('uses the current physical account name instead of an older LAN report or channel label', async () => {
+  const storage = await mkdtemp(join(tmpdir(), 'ewelink-directory-name-'))
+  try {
+    await mkdir(join(storage, 'accessories'))
+    await mkdir(join(storage, 'homebridge-ewelink'))
+    const id = '1000000001'
+    await writeFile(join(storage, 'homebridge-ewelink', 'a'.repeat(32)), JSON.stringify({
+      key: id,
+      value: {
+        deviceid: id,
+        name: 'Old name',
+        params: { localIP: '192.0.2.3' },
+      },
+    }))
+    const accessory = {
+      plugin: '@linanw/homebridge-ewelink',
+      platform: 'eWeLink',
+      displayName: 'Kitchen circuit',
+      context: {
+        eweDeviceId: id,
+        eweDeviceName: 'New account name',
+        hbDeviceId: `${id}SW1`,
+        eweUIID: 2,
+      },
+    }
+    await writeFile(join(storage, 'accessories', 'cachedAccessories'), JSON.stringify([accessory]))
+    const report = await readDeviceDirectory(storage, [
+      { id, name: 'Configured label' },
+    ])
+    expect(report.devices).toEqual([
+      {
+        id,
+        name: 'New account name',
+        ip: '192.0.2.3',
+        mac: '',
+      },
+    ])
+    expect(report.accessories[0].displayName).toBe('Kitchen circuit')
+  } finally {
+    await rm(storage, { recursive: true, force: true })
+  }
+})
