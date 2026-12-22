@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { execFileSync, spawn } = require('node:child_process')
+const { execFileSync, fork: forkChild, spawn } = require('node:child_process')
 const { once } = require('node:events')
 const fs = require('node:fs/promises')
 const net = require('node:net')
@@ -19,7 +19,7 @@ async function port() {
   return port
 }
 
-async function bridge(prefix, storage, binary, config, matter, switchState) {
+async function bridge(prefix, storage, binary, config, matter, switchState, onReady) {
   const probe = path.join(storage, 'live-qa.json')
   await fs.rm(probe, { force: true })
   await fs.writeFile(path.join(storage, 'config.json'), JSON.stringify(config))
@@ -62,6 +62,7 @@ async function bridge(prefix, storage, binary, config, matter, switchState) {
         const meter = accessories.find(a => a.services.some(s => s.characteristics.some(c => c.type === '23' && c.value === 'Fixture meter')))
         const switched = meter?.services.flatMap(s => s.characteristics).find(c => c.type === '25')
         if (accessories.length === 6 && switched && Boolean(switched.value) === (switchState === 'on')) {
+          await onReady?.(path.join(plugins, fork), storage, config.bridge.port)
           return accessories.map(a => [
             a.aid,
             a.services.map(s => [
@@ -79,6 +80,139 @@ async function bridge(prefix, storage, binary, config, matter, switchState) {
   } finally {
     child.kill('SIGTERM')
     const hardStop = setTimeout(() => child.kill('SIGKILL'), 7000)
+    await exit
+    clearTimeout(hardStop)
+  }
+}
+
+async function receiveUiMessage(child, matches) {
+  const signal = AbortSignal.timeout(15000)
+  while (!signal.aborted) {
+    const [message] = await once(child, 'message', { signal })
+    if (matches(message)) {
+      return message
+    }
+  }
+  throw new Error('Plugin UI server did not respond')
+}
+
+async function testManagement(plugin, storage, bridgePort) {
+  const child = forkChild(path.join(plugin, 'lib/homebridge-ui/server.js'), [], {
+    env: {
+      ...process.env,
+      HOMEBRIDGE_STORAGE_PATH: storage,
+      HOMEBRIDGE_CONFIG_PATH: path.join(storage, 'config.json'),
+    },
+    stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+  })
+  const exit = once(child, 'exit')
+  let id = 0
+  const call = async (route, body) => {
+    const requestId = String(++id)
+    const reply = receiveUiMessage(child, message => message.action === 'response' && message.payload?.requestId === requestId)
+    child.send({
+      action: 'request',
+      requestId,
+      path: route,
+      body,
+    })
+    const { payload } = await reply
+    assert.equal(payload.success, true, `${route}: ${payload.data?.message ?? 'unknown failure'}`)
+    return payload.data
+  }
+  try {
+    await receiveUiMessage(child, message => message.action === 'ready')
+    let instances = []
+    for (let attempt = 0; attempt < 50 && instances.length === 0; attempt++) {
+      instances = await call('/getManagementInstances')
+      if (!instances.length) {
+        await delay(200)
+      }
+    }
+    assert.equal(instances.length, 1)
+    assert.equal(typeof instances[0].bridgeKey, 'string')
+    assert.doesNotMatch(JSON.stringify(instances), /fixture@example|synthetic|token/i)
+    const bridgeKey = instances[0].bridgeKey
+    const request = (route, body = {}) => call(route, { bridgeKey, ...body })
+    const deviceId = '1000000001'
+    const inventory = await request('/getManageableDevices')
+    assert.equal(inventory.devices.length, 5)
+    const meter = inventory.devices.find(device => device.id === deviceId)
+    assert.ok(meter?.owned && meter.imported && meter.canRename && meter.canMove && meter.canUpgrade)
+    assert.equal(meter.firmware, '1.0.0')
+    assert.deepEqual(inventory.homes[0].rooms.map(room => room.id), ['room1', 'room2'])
+    assert.doesNotMatch(JSON.stringify(inventory), /fixture-device-private-key|apikey|devicekey|synthetic/i)
+    const directory = await call('/getDeviceDirectory', [
+      { id: '1000000009', name: 'Configured only', ip: '192.0.2.20' },
+    ])
+    assert.deepEqual(directory.devices.find(device => device.id === deviceId), {
+      id: deviceId,
+      name: 'Fixture meter',
+      ip: '192.0.2.10',
+      mac: '00:11:22:33:44:55',
+    })
+    assert.deepEqual(directory.devices.find(device => device.id === '1000000009'), {
+      id: '1000000009',
+      name: 'Configured only',
+      ip: '192.0.2.20',
+      mac: '',
+    })
+    assert.doesNotMatch(JSON.stringify(directory), /fixture-device-private-key|apikey|devicekey|lankey|synthetic/i)
+
+    const edited = await request('/setDeviceMetadata', { id: deviceId, name: 'New fixture meter', roomId: 'room2' })
+    assert.equal(edited.status, 'verified')
+    assert.deepEqual(edited.outcomes, { name: 'verified', roomId: 'verified' })
+    assert.equal(edited.device.name, 'New fixture meter')
+    assert.equal(edited.device.roomId, 'room2')
+    const checked = await request('/checkDeviceFirmware', { id: deviceId })
+    assert.equal(checked.status, 'available')
+    assert.equal(checked.latestVersion, '2.0.0')
+    assert.doesNotMatch(JSON.stringify(checked), /firmware\.fixture|digest|binList/i)
+    const started = await request('/upgradeDeviceFirmware', { id: deviceId, version: checked.latestVersion })
+    assert.equal(started.status, 'pending')
+    let firmware = started
+    for (let attempt = 0; attempt < 50 && firmware.status === 'pending'; attempt++) {
+      await delay(200)
+      firmware = await request('/getFirmwareStatus', { id: deviceId, version: checked.latestVersion })
+    }
+    assert.equal(firmware.status, 'verified')
+    assert.equal(firmware.currentVersion, '2.0.0')
+
+    const newId = '1000000006'
+    const registered = await request('/addDevice', {
+      kind: 'wifi',
+      name: 'Added fixture',
+      familyId: 'family1',
+      roomId: 'room2',
+      deviceId: newId,
+      chipId: 'fixture-chip',
+      digest: 'b'.repeat(64),
+    })
+    assert.equal(registered.status, 'verified')
+    assert.equal(registered.devices[0].deviceId, newId)
+    const refreshed = await request('/getManageableDevices')
+    assert.equal(refreshed.devices.length, 6)
+    const added = refreshed.devices.find(device => device.id === newId)
+    assert.ok(added?.imported)
+    assert.equal(added.roomId, 'room2')
+    assert.equal(refreshed.devices.find(device => device.id === deviceId).name, 'New fixture meter')
+    assert.equal(refreshed.devices.find(device => device.id === deviceId).firmware, '2.0.0')
+
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const response = await fetch(`http://127.0.0.1:${bridgePort}/accessories`)
+      const { accessories } = await response.json()
+      const added = accessories.some(accessory => accessory.services.some(service => service.characteristics.some(characteristic => characteristic.type === '23' && characteristic.value === 'Added fixture')))
+      if (accessories.length === 7 && added) {
+        return
+      }
+      await delay(200)
+    }
+    throw new Error('The newly registered device was not exposed by the live Homebridge instance')
+  } finally {
+    if (child.connected) {
+      child.disconnect()
+    }
+    const hardStop = setTimeout(() => child.kill('SIGKILL'), 5000)
     await exit
     clearTimeout(hardStop)
   }
@@ -161,6 +295,14 @@ async function main() {
     delete config.bridge.matter
     assert.deepEqual(await run('legacy', false, 'on'), hap)
     process.stdout.write('Verified legacy HAP IDs through upgrade and rollback, and live Matter readings, reachability, metadata and endpoint identities across a restart.\n')
+
+    // Exercise cloud changes in a separate bridge so the additional device and
+    // edited names cannot affect the upgrade/rollback identity assertions.
+    const managementStorage = path.join(dir, 'management-storage')
+    await fs.mkdir(managementStorage)
+    config.bridge.matter = { enabled: true, port: await port() }
+    await bridge(path.join(dir, 'fork'), managementStorage, path.join(dir, 'host/node_modules/homebridge/bin/homebridge.js'), config, true, 'off', testManagement)
+    process.stdout.write('Verified installed plugin UI IPC, cloud inventory, safe network directory, metadata readback, firmware readback and live import of a newly registered device.\n')
   } finally {
     await fs.rm(dir, { recursive: true, force: true })
   }

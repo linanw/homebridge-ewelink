@@ -34,6 +34,46 @@
   .action-desc {
     font-size: 0.85rem;
   }
+  #cloudManagement .form-control, #cloudManagement .btn {
+    min-height: 44px;
+  }
+  #cloudManagement select {
+    background-image: none;
+  }
+  #cloudManagement button, #cloudManagement summary {
+    touch-action: manipulation;
+  }
+  .management-actions, .management-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .management-heading {
+    justify-content: space-between;
+  }
+  .management-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.5rem 1rem;
+  }
+  .management-value {
+    overflow-wrap: anywhere;
+  }
+  #cloudManagement details > summary {
+    cursor: pointer;
+    padding: 0.75rem 0;
+    font-weight: 500;
+  }
+  #cloudManagement [hidden] {
+    display: none !important;
+  }
+  .dark-mode #cloudManagement {
+    color-scheme: dark;
+  }
+  .dark-mode #cloudManagement .border-top, .dark-mode #cloudManagement .border-bottom {
+    border-color: #444444 !important;
+  }
   select {
     background-image:
       linear-gradient(45deg, transparent 50%, gray 50%),
@@ -95,6 +135,127 @@
   </button>
 </div>
 <div id="pageDevices" class="mt-4" style="display: none;">
+  <section id="cloudManagement" aria-labelledby="cloudManagementHeading" class="mb-4">
+    <div class="management-heading mb-2">
+      <h5 id="cloudManagementHeading" class="mb-0">eWeLink Account Devices</h5>
+      <button type="button" id="refreshCloudDevices" class="btn btn-primary m-0">Refresh Devices</button>
+    </div>
+    <p class="text-muted action-desc mb-3">Manage device names, rooms and firmware directly in your saved eWeLink account.</p>
+    <div id="cloudAccountScope" class="form-group" hidden>
+      <label for="cloudAccountSelect">eWeLink Configuration</label>
+      <select class="form-control" id="cloudAccountSelect" name="cloudAccount"></select>
+    </div>
+    <details id="cloudOnboarding" class="border-top border-bottom mb-3">
+      <summary>Add a New Device</summary>
+      <div class="pb-3">
+        <p class="mb-2">For Wi-Fi, Bluetooth or Zigbee devices, put the device into pairing mode and add it using the eWeLink app. For Zigbee, open your gateway in the app and add the sub-device there.</p>
+        <p class="text-muted action-desc mb-2">Refresh Devices after pairing to discover newly added supported devices. Refresh also loads the homes needed for advanced registration.</p>
+        <button id="refreshAfterPairing" type="button" class="btn btn-outline-primary m-0">Find Paired Devices</button>
+        <details id="advancedRegistration" class="mt-3" hidden>
+          <summary>Advanced Device Registration</summary>
+          <p class="text-muted action-desc mb-2">Register a pre-provisioned Wi-Fi device with its provisioning values, or a supported GSM device using its QR code.</p>
+          <form id="registerDeviceForm" autocomplete="off">
+            <div class="form-group">
+              <label for="registrationKind">Device Type</label>
+              <select id="registrationKind" name="kind" class="form-control">
+                <option value="wifi">Pre-provisioned Wi-Fi Device</option>
+                <option value="gsm">GSM Device (QR Code)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="registrationName">Device Name</label>
+              <input id="registrationName" name="name" class="form-control" type="text" maxlength="160" required>
+            </div>
+            <div class="management-fields">
+              <div class="form-group">
+                <label for="registrationFamily">Home</label>
+                <select id="registrationFamily" name="familyId" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label for="registrationRoom">Room (Optional)</label>
+                <select id="registrationRoom" name="roomId" class="form-control"></select>
+              </div>
+            </div>
+            <div id="wifiRegistrationFields">
+              <div class="management-fields">
+                <div class="form-group">
+                  <label for="registrationId">Device ID</label>
+                  <input id="registrationId" name="deviceId" class="form-control" type="text" maxlength="128" spellcheck="false" autocapitalize="off">
+                </div>
+                <div class="form-group">
+                  <label for="registrationChip">Chip ID</label>
+                  <input id="registrationChip" name="chipId" class="form-control" type="text" maxlength="128" spellcheck="false" autocapitalize="off">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="registrationDigest">Provisioning Digest</label>
+                <input id="registrationDigest" name="digest" class="form-control" type="text" maxlength="64" pattern="[0-9a-fA-F]{64}" spellcheck="false" autocapitalize="off" aria-describedby="registrationDigestHint">
+                <small id="registrationDigestHint" class="form-text text-muted">64 hexadecimal characters, SHA-256 of the device ID followed by the device’s API key.</small>
+              </div>
+            </div>
+            <div id="gsmRegistrationFields" class="form-group" hidden>
+              <label for="registrationQr">GSM QR Code Value</label>
+              <input id="registrationQr" name="qrCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" aria-describedby="registrationQrHint">
+              <small id="registrationQrHint" class="form-text text-muted">Paste the scanned QR code URL or GSM identifier.</small>
+            </div>
+            <button id="registerDevice" type="submit" class="btn btn-primary m-0">Register Device</button>
+            <p id="registrationStatus" role="status" aria-live="polite" class="action-desc management-value mt-2 mb-0"></p>
+          </form>
+        </details>
+      </div>
+    </details>
+    <p id="cloudStatus" role="status" aria-live="polite" class="management-value mb-3">Refresh Devices to load your account inventory.</p>
+    <div id="cloudDeviceEditor" hidden>
+      <div class="form-group">
+        <label for="cloudDeviceSelect">Account Device</label>
+        <select class="form-control" id="cloudDeviceSelect" name="cloudDevice"></select>
+        <small id="cloudDeviceSummary" class="form-text text-muted management-value"></small>
+      </div>
+      <form id="editCloudDeviceForm" class="mb-3" autocomplete="off">
+        <div class="management-fields">
+          <div class="form-group">
+            <label for="cloudDeviceName">Device Name</label>
+            <input type="text" id="cloudDeviceName" name="name" maxlength="160" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="cloudDeviceRoom">Room</label>
+            <select id="cloudDeviceRoom" name="roomId" class="form-control"></select>
+          </div>
+        </div>
+        <button id="saveCloudMetadata" type="submit" class="btn btn-primary m-0" disabled>Save Name &amp; Room</button>
+        <small id="cloudEditHint" class="form-text text-muted">Changes are applied immediately in eWeLink.</small>
+        <p id="cloudEditStatus" role="status" aria-live="polite" class="action-desc management-value mt-2 mb-0"></p>
+      </form>
+      <section class="border-top pt-3 mb-3" aria-labelledby="firmwareHeading">
+        <h6 id="firmwareHeading">Firmware</h6>
+        <dl class="management-fields mb-2">
+          <div>
+            <dt>Installed Version</dt>
+            <dd id="cloudFirmwareCurrent" class="management-value mb-1">Unknown</dd>
+          </div>
+          <div>
+            <dt>Latest Available</dt>
+            <dd id="cloudFirmwareLatest" class="management-value mb-1">Not checked</dd>
+          </div>
+        </dl>
+        <div class="management-actions">
+          <button id="checkCloudFirmware" type="button" class="btn btn-outline-primary m-0">Check for Update</button>
+          <button id="reviewCloudFirmware" type="button" class="btn btn-primary m-0" hidden>Review Upgrade</button>
+        </div>
+        <div id="firmwareConfirmation" class="alert alert-warning mt-3" hidden>
+          <p id="firmwareConfirmationText" class="management-value mb-2"></p>
+          <p class="mb-2">Keep the device powered and connected throughout the upgrade.</p>
+          <div class="management-actions">
+            <button type="button" id="confirmCloudFirmware" class="btn btn-primary m-0">Start Upgrade</button>
+            <button type="button" id="cancelCloudFirmware" class="btn btn-outline-secondary m-0">Cancel</button>
+          </div>
+        </div>
+        <p id="cloudFirmwareStatus" class="action-desc management-value mt-2 mb-0" role="status" aria-live="polite"></p>
+      </section>
+      <p id="cloudImportHint" class="text-muted action-desc mb-0"></p>
+    </div>
+  </section>
+  <h5 class="border-top pt-3">Device ID and Network Information</h5>
   <div class="table-responsive">
     <table class="table table-sm" aria-label="Device identifiers and network addresses">
       <thead><tr><th scope="col">Device</th><th scope="col">eWeLink Device ID</th><th scope="col">IP Address</th><th scope="col">MAC Address</th></tr></thead>
@@ -102,8 +263,10 @@
     </table>
   </div>
   <div id="deviceInfo">
+    <h5 class="mt-4">Cached Homebridge Accessories</h5>
     <form>
       <div class="form-group mb-0">
+        <label for="deviceSelect">Accessory</label>
         <select class="form-control" id="deviceSelect"></select>
       </div>
     </form>
@@ -547,6 +710,330 @@
       })
 
       // ===== End device picker =====
+      // Account management uses the running plugin's authenticated cloud session.
+      const field = id => document.getElementById(id)
+      let cloudInstances = []
+      let cloudInventory = { homes: [], devices: [] }
+      let cloudBusy = false
+      const firmwareResults = new Map()
+
+      const replaceOptions = (select, choices) => {
+        select.replaceChildren()
+        for (const { value, label } of choices) {
+          const option = document.createElement('option')
+          option.value = value
+          option.textContent = label
+          select.append(option)
+        }
+      }
+      const locationChoices = locations => locations.map(location => ({
+        value: location.id,
+        label: locations.filter(other => other.name === location.name).length > 1
+          ? `${location.name} (${location.id})`
+          : location.name,
+      }))
+      const selectedCloudDevice = () => cloudInventory.devices.find(device => device.id === field('cloudDeviceSelect').value)
+      const selectedCloudHome = device => cloudInventory.homes.find(home => home.id === device?.homeId)
+      const managementRequest = (path, payload = {}) => homebridge.request(path, {
+        ...payload,
+        bridgeKey: field('cloudAccountSelect').value,
+      })
+      const changedMetadata = device => {
+        const changes = {}
+        const name = field('cloudDeviceName').value.trim()
+        const roomId = field('cloudDeviceRoom').value
+        if (device?.canRename && name !== device.name) changes.name = name
+        if (device?.canMove && roomId && roomId !== device.roomId) changes.roomId = roomId
+        return changes
+      }
+      const updateCloudControls = () => {
+        const device = selectedCloudDevice()
+        const firmware = firmwareResults.get(device?.id)
+        const pending = firmware?.status === 'pending'
+        const canStart = device?.canUpgrade && firmware?.available && firmware.online && firmware.latestVersion && !pending && firmware.status !== 'verified'
+        const canMove = device?.canMove && selectedCloudHome(device)?.rooms.length > 0
+        field('cloudManagement').setAttribute('aria-busy', String(cloudBusy))
+        field('cloudAccountSelect').disabled = cloudBusy || !cloudInstances.length
+        field('refreshCloudDevices').disabled = cloudBusy
+        field('refreshAfterPairing').disabled = cloudBusy
+        field('cloudDeviceSelect').disabled = cloudBusy
+        field('cloudDeviceName').disabled = cloudBusy || !device?.canRename
+        field('cloudDeviceRoom').disabled = cloudBusy || !canMove
+        field('saveCloudMetadata').disabled = cloudBusy || !Object.keys(changedMetadata(device)).length
+        field('checkCloudFirmware').disabled = cloudBusy || !device
+        field('reviewCloudFirmware').hidden = !canStart
+        field('reviewCloudFirmware').disabled = cloudBusy
+        field('confirmCloudFirmware').disabled = cloudBusy || !canStart
+        field('cancelCloudFirmware').disabled = cloudBusy
+        const wifi = field('registrationKind').value === 'wifi'
+        field('registrationKind').disabled = cloudBusy
+        for (const id of ['registrationName', 'registrationFamily', 'registrationRoom', 'registerDevice']) {
+          field(id).disabled = cloudBusy || !cloudInventory.homes.length
+        }
+        for (const id of ['registrationId', 'registrationChip', 'registrationDigest']) {
+          field(id).disabled = cloudBusy || !wifi
+          field(id).required = wifi
+        }
+        field('registrationQr').disabled = cloudBusy || wifi
+        field('registrationQr').required = !wifi
+        field('wifiRegistrationFields').hidden = !wifi
+        field('gsmRegistrationFields').hidden = wifi
+      }
+      const cloudAction = async (statusId, message, action) => {
+        if (cloudBusy) return
+        cloudBusy = true
+        const status = field(statusId)
+        status.classList.remove('text-danger')
+        status.textContent = message
+        updateCloudControls()
+        try {
+          await action(status)
+        } catch (error) {
+          status.classList.add('text-danger')
+          status.textContent = error.message || 'The request failed. Refresh devices and try again.'
+        } finally {
+          cloudBusy = false
+          updateCloudControls()
+        }
+      }
+      const resetFirmwareConfirmation = () => {
+        field('firmwareConfirmation').hidden = true
+      }
+      const renderFirmware = device => {
+        const result = firmwareResults.get(device.id)
+        field('cloudFirmwareCurrent').textContent = result?.currentVersion || device.firmware || 'Unknown'
+        field('cloudFirmwareLatest').textContent = result?.latestVersion || (result ? 'Unavailable' : 'Not checked')
+        field('checkCloudFirmware').textContent = result?.status === 'pending' ? 'Check Update Status' : 'Check for Update'
+        const labels = {
+          available: result?.online ? 'An update is available.' : 'An update is available. Bring the device online to upgrade.',
+          current: 'The device reports the current firmware version.',
+          unsupported: 'The provider has not reported firmware updates for this device.',
+          pending: 'Upgrade requested. Keep the device powered and check its status until the new version is confirmed.',
+          verified: 'Upgrade verified by eWeLink.',
+          timeout: 'The upgrade has not been confirmed. Check the current firmware version before starting another update.',
+        }
+        field('cloudFirmwareStatus').classList.remove('text-danger')
+        field('cloudFirmwareStatus').textContent = result
+          ? labels[result.status] || (result.available ? labels.available : labels.current)
+          : device.canUpgrade ? 'Check for updates before upgrading.' : 'Firmware upgrades are unavailable for this device or account.'
+      }
+      const renderCloudDevice = () => {
+        const device = selectedCloudDevice()
+        field('cloudDeviceEditor').hidden = !device
+        resetFirmwareConfirmation()
+        field('cloudEditStatus').textContent = ''
+        field('cloudEditStatus').classList.remove('text-danger')
+        if (device) {
+          const home = selectedCloudHome(device)
+          const rooms = home?.rooms || []
+          const labels = [device.id, home?.name, device.model, device.online ? 'Online' : 'Offline', !device.owned ? 'Shared device' : '']
+          field('cloudDeviceSummary').textContent = labels.filter(Boolean).join(' · ')
+          field('cloudDeviceName').value = device.name || ''
+          const choices = locationChoices(rooms)
+          if (!choices.some(choice => choice.value === device.roomId)) {
+            choices.unshift({ value: device.roomId || '', label: device.roomId ? 'Current room unavailable' : 'Unassigned' })
+          }
+          replaceOptions(field('cloudDeviceRoom'), choices)
+          field('cloudDeviceRoom').value = device.roomId || ''
+          if (field('cloudDeviceRoom').options[0]?.value === '') field('cloudDeviceRoom').options[0].disabled = true
+          field('cloudEditHint').textContent = device.canRename || device.canMove
+            ? 'Changes apply immediately in eWeLink. The bridge may need to refresh to show the updated name or room.'
+            : 'The provider does not allow editing this device from this account.'
+          field('cloudImportHint').textContent = device.restartRequired
+            ? 'New account device. Restart Homebridge to discover it if supported and enabled by the plugin configuration.'
+            : device.imported ? 'This device has been discovered by Homebridge.' : 'This device is not currently exposed by Homebridge. Check device support and your plugin settings.'
+          renderFirmware(device)
+        }
+        updateCloudControls()
+      }
+      const renderRegistrationRooms = () => {
+        const home = cloudInventory.homes.find(home => home.id === field('registrationFamily').value)
+        replaceOptions(field('registrationRoom'), [
+          { value: '', label: 'No Room Selected' },
+          ...locationChoices(home?.rooms || []),
+        ])
+      }
+      const renderCloudInventory = (inventory, preferredDevice) => {
+        const previous = preferredDevice || field('cloudDeviceSelect').value
+        cloudInventory = inventory
+        replaceOptions(field('cloudDeviceSelect'), inventory.devices.map(device => ({
+          value: device.id,
+          label: `${device.name || device.id} (${device.id})`,
+        })))
+        if (inventory.devices.some(device => device.id === previous)) field('cloudDeviceSelect').value = previous
+        const family = field('registrationFamily').value
+        const room = field('registrationRoom').value
+        replaceOptions(field('registrationFamily'), locationChoices(inventory.homes))
+        if (inventory.homes.some(home => home.id === family)) field('registrationFamily').value = family
+        field('advancedRegistration').hidden = !inventory.homes.length
+        renderRegistrationRooms()
+        if ([...field('registrationRoom').options].some(option => option.value === room)) field('registrationRoom').value = room
+        renderCloudDevice()
+      }
+      const refreshCloudInventory = async (preferredDevice) => {
+        const inventory = await managementRequest('/getManageableDevices')
+        for (const [id, result] of firmwareResults) {
+          if (result.status !== 'pending') firmwareResults.delete(id)
+        }
+        renderCloudInventory(inventory, preferredDevice)
+        const newlyDiscovered = inventory.devices.filter(device => device.restartRequired).length
+        field('cloudStatus').textContent = inventory.devices.length
+          ? `${inventory.devices.length} account device(s).${newlyDiscovered ? ` ${newlyDiscovered} device(s) may require a Homebridge restart.` : ''}`
+          : 'No account devices found. Add a device and refresh to discover it.'
+        if (inventory.complete === false) {
+          field('cloudStatus').textContent += ' Some devices could not be retrieved. Refresh again to obtain the full inventory.'
+        }
+        field('cloudStatus').classList.remove('text-danger')
+        if (field('pageDevices').style.display !== 'none') {
+          await refreshCachedAccessories().catch(() => homebridge.toast.error('Could not refresh the cached accessory list.', 'My Devices'))
+        }
+      }
+      const resetCloudInventory = () => {
+        firmwareResults.clear()
+        field('registerDeviceForm').reset()
+        field('registrationStatus').textContent = ''
+        renderCloudInventory({ homes: [], devices: [] })
+        field('cloudStatus').classList.remove('text-danger')
+        field('cloudStatus').textContent = cloudInstances.length
+          ? 'Refresh Devices to load your account inventory.'
+          : 'No running eWeLink cloud session. Save your account settings and start or restart Homebridge.'
+      }
+      const loadCloudInstances = async () => {
+        if (cloudBusy) return
+        try {
+          const previous = field('cloudAccountSelect').value
+          cloudInstances = await homebridge.request('/getManagementInstances')
+          const choices = cloudInstances.map(instance => ({ value: instance.bridgeKey, label: instance.label }))
+          if (choices.length > 1) choices.unshift({ value: '', label: 'Choose an eWeLink Configuration' })
+          replaceOptions(field('cloudAccountSelect'), choices)
+          if (cloudInstances.some(instance => instance.bridgeKey === previous)) field('cloudAccountSelect').value = previous
+          field('cloudAccountScope').hidden = cloudInstances.length < 2
+          if (!previous || previous !== field('cloudAccountSelect').value || !cloudInstances.length) resetCloudInventory()
+          updateCloudControls()
+        } catch {
+          cloudInstances = []
+          field('cloudAccountScope').hidden = true
+          resetCloudInventory()
+          field('cloudStatus').textContent = 'Unable to find the running eWeLink plugin. Refresh Devices after restarting Homebridge.'
+        }
+      }
+
+      field('cloudAccountSelect').addEventListener('change', resetCloudInventory)
+      field('cloudDeviceSelect').addEventListener('change', renderCloudDevice)
+      field('cloudDeviceName').addEventListener('input', updateCloudControls)
+      field('cloudDeviceRoom').addEventListener('change', updateCloudControls)
+      field('registrationKind').addEventListener('change', updateCloudControls)
+      field('registrationFamily').addEventListener('change', renderRegistrationRooms)
+      for (const id of ['refreshCloudDevices', 'refreshAfterPairing']) {
+        field(id).addEventListener('click', async () => {
+          if (cloudBusy) return
+          await loadCloudInstances()
+          if (field('cloudAccountSelect').value) {
+            cloudAction('cloudStatus', 'Loading eWeLink devices…', () => refreshCloudInventory())
+          } else if (cloudInstances.length) {
+            field('cloudStatus').textContent = 'Choose an eWeLink configuration to load its account devices.'
+            field('cloudAccountSelect').focus()
+          }
+        })
+      }
+      field('editCloudDeviceForm').addEventListener('submit', event => {
+        event.preventDefault()
+        const device = selectedCloudDevice()
+        const changes = changedMetadata(device)
+        if (!device || !Object.keys(changes).length) return
+        if (changes.name !== undefined && (!changes.name || new TextEncoder().encode(changes.name).length > 160)) {
+          field('cloudEditStatus').textContent = 'Enter a name containing 1–160 UTF-8 bytes.'
+          field('cloudDeviceName').focus()
+          return
+        }
+        cloudAction('cloudEditStatus', 'Saving changes…', async (status) => {
+          const result = await managementRequest('/setDeviceMetadata', { id: device.id, ...changes })
+          const index = cloudInventory.devices.findIndex(row => row.id === device.id)
+          cloudInventory.devices[index] = { ...device, ...result.device }
+          renderCloudInventory(cloudInventory, device.id)
+          const outcomes = result.outcomes || {}
+          status.textContent = result.status === 'verified'
+            ? 'Changes saved and verified in eWeLink.'
+            : [
+                outcomes.name && `Name ${outcomes.name === 'verified' ? 'updated' : 'could not be verified'}.`,
+                outcomes.roomId && `Room ${outcomes.roomId === 'verified' ? 'updated' : 'could not be verified'}.`,
+              ].filter(Boolean).join(' ') || 'The provider could not verify the changes. Refresh before retrying.'
+          status.classList.toggle('text-danger', result.status !== 'verified')
+        })
+      })
+      field('checkCloudFirmware').addEventListener('click', () => {
+        const device = selectedCloudDevice()
+        if (!device) return
+        const previous = firmwareResults.get(device.id)
+        if (previous?.status !== 'pending') firmwareResults.delete(device.id)
+        resetFirmwareConfirmation()
+        cloudAction('cloudFirmwareStatus', 'Checking firmware…', async () => {
+          firmwareResults.delete(device.id)
+          const result = previous?.status === 'pending'
+            ? await managementRequest('/getFirmwareStatus', { id: device.id, version: previous.latestVersion })
+            : await managementRequest('/checkDeviceFirmware', { id: device.id })
+          firmwareResults.set(device.id, result)
+          renderFirmware(device)
+        })
+      })
+      field('reviewCloudFirmware').addEventListener('click', () => {
+        const device = selectedCloudDevice()
+        const result = firmwareResults.get(device?.id)
+        if (!result?.available || !result.online || !device.canUpgrade) return
+        field('firmwareConfirmationText').textContent = `Upgrade ${device.name || device.id} from ${result.currentVersion || 'unknown'} to ${result.latestVersion}?`
+        field('firmwareConfirmation').hidden = false
+        field('cancelCloudFirmware').focus()
+      })
+      field('cancelCloudFirmware').addEventListener('click', () => {
+        resetFirmwareConfirmation()
+        field('reviewCloudFirmware').focus()
+      })
+      field('confirmCloudFirmware').addEventListener('click', () => {
+        const device = selectedCloudDevice()
+        const result = firmwareResults.get(device?.id)
+        if (cloudBusy || field('firmwareConfirmation').hidden || !result?.available || !result.online || !device.canUpgrade) return
+        resetFirmwareConfirmation()
+        field('checkCloudFirmware').focus()
+        cloudAction('cloudFirmwareStatus', 'Requesting firmware upgrade…', async () => {
+          firmwareResults.delete(device.id)
+          const updated = await managementRequest('/upgradeDeviceFirmware', { id: device.id, version: result.latestVersion })
+          firmwareResults.set(device.id, updated)
+          renderFirmware(device)
+        })
+      })
+      field('registerDeviceForm').addEventListener('submit', event => {
+        event.preventDefault()
+        if (cloudBusy) return
+        const kind = field('registrationKind').value
+        const name = field('registrationName').value.trim()
+        const familyId = field('registrationFamily').value
+        const roomId = field('registrationRoom').value
+        if (!name || new TextEncoder().encode(name).length > 160) {
+          field('registrationStatus').textContent = 'Enter a name containing 1–160 UTF-8 bytes.'
+          field('registrationName').focus()
+          return
+        }
+        const request = { kind, name, familyId, ...(roomId ? { roomId } : {}) }
+        if (kind === 'wifi') {
+          request.deviceId = field('registrationId').value.trim()
+          request.chipId = field('registrationChip').value.trim()
+          request.digest = field('registrationDigest').value.trim()
+        } else {
+          request.qrCode = field('registrationQr').value.trim()
+        }
+        cloudAction('registrationStatus', 'Registering device…', async (status) => {
+          const result = await managementRequest('/addDevice', request)
+          field('registerDeviceForm').reset()
+          renderRegistrationRooms()
+          status.textContent = result.message || 'Device registration verified in eWeLink.'
+          try {
+            await refreshCloudInventory(result.devices?.[0]?.deviceId)
+          } catch {
+            status.textContent += ' Refresh Devices to see the latest account inventory.'
+          }
+        })
+      })
+      updateCloudControls()
       showIntro = () => {
         homebridge.disableSaveButton?.()
         const introContinue = document.getElementById('introContinue')
@@ -573,6 +1060,10 @@
         document.getElementById('menuSettings').classList.add('btn-primary')
         document.getElementById('pageSupport').style.display = 'none'
         document.getElementById('pageDevices').style.display = 'block'
+        await loadCloudInstances()
+        await refreshCachedAccessories()
+      }
+      const refreshCachedAccessories = async () => {
         const configured = []
         for (const config of await getConfigBlocks()) {
           for (const array of deviceArrays) {
@@ -615,6 +1106,7 @@
           }
         }
         const deviceSelect = document.getElementById('deviceSelect')
+        const previous = deviceSelect.value
         deviceSelect.innerHTML = ''
         cachedAccessories.forEach(a => {
           const option = document.createElement('option')
@@ -662,7 +1154,8 @@
         deviceSelect.onchange = event => showDeviceInfo(event.target.value)
         deviceSelect.disabled = !cachedAccessories.length
         if (cachedAccessories.length > 0) {
-          await showDeviceInfo(cachedAccessories[0].context.hbDeviceId)
+          if (cachedAccessories.some(acc => acc.context.hbDeviceId === previous)) deviceSelect.value = previous
+          await showDeviceInfo(deviceSelect.value)
         } else {
           const option = document.createElement('option')
           option.text = 'No Devices'

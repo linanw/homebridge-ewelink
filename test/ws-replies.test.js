@@ -73,14 +73,16 @@ afterEach(async () => {
   vi.useRealTimers()
 })
 
-async function connect(httpClient) {
+async function connect(httpClient, receiveUpdates = true) {
   const log = Object.assign(vi.fn(), {
     debug: vi.fn(),
     warn: vi.fn(),
   })
   client = new WSClient({ config: {}, lang, log, httpClient }, oldAuth)
   const received = []
-  client.receiveUpdate(update => received.push(update))
+  if (receiveUpdates) {
+    client.receiveUpdate(update => received.push(update))
+  }
   await client.login()
   return { received, log, socket: sockets[0] }
 }
@@ -112,6 +114,37 @@ describe('a web socket message about a device', () => {
 
     expect(received.at(-1).params).toMatchObject({ ...PARAMS, updateSource: 'WS' })
     expect(received.at(-1).params).not.toHaveProperty('storedState')
+  })
+})
+
+describe('a firmware upgrade', () => {
+  const params = { model: 'MODULE', version: '2.0.0', binList: [] }
+  const device = { deviceid: 'owned-device', apikey: 'device-key' }
+
+  it('uses the existing authenticated socket and sends a dedicated upgrade action', async () => {
+    const { socket } = await connect(undefined, false)
+    expect(await client.sendUpgrade(device, params)).toEqual({ status: 'accepted' })
+    expect(socket.sendRequest.mock.calls[1][0]).toMatchObject({
+      action: 'upgrade',
+      deviceid: 'owned-device',
+      apikey: 'device-key',
+      userAgent: 'app',
+      params,
+    })
+  })
+
+  it('does not resend the command when an acknowledgement times out', async () => {
+    const { socket } = await connect(undefined, false)
+    responses.push(new Error('Connection disconnected'))
+    expect(await client.sendUpgrade(device, params)).toEqual({ status: 'unknown' })
+    expect(socket.sendRequest).toHaveBeenCalledTimes(2)
+  })
+
+  it('reports an explicit negative reply and does not resend the command', async () => {
+    const { socket } = await connect(undefined, false)
+    responses.push({ error: 400, deviceid: 'owned-device' })
+    await expect(client.sendUpgrade(device, params)).rejects.toThrow('rejected')
+    expect(socket.sendRequest).toHaveBeenCalledTimes(2)
   })
 })
 

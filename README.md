@@ -21,6 +21,18 @@ Use Homebridge 2.4 or newer with Matter enabled on the bridge hosting eWeLink. H
 
 Open **Homebridge → Plugins → eWeLink → Settings → My Devices**. The table lists each eWeLink device ID once, including devices with multiple channels. It combines configured device IDs with the plugin's cached accessories and eWeLink LAN records. The IP and MAC columns show known device addresses. A dash means the address is unavailable. The controls below the table still select individual HomeKit accessories.
 
+## Manage eWeLink devices
+
+In **Settings → My Devices**, choose the running eWeLink account and use **Refresh Devices**. The account inventory includes device names, homes, rooms, online status, and reported firmware versions. Refresh imports newly discovered supported devices into Homebridge and existing Matter bridges. Devices excluded by the plugin configuration remain excluded; if initialization fails, restart the bridge after resolving the configuration issue.
+
+- **Add a device.** Pair an ordinary Wi-Fi, Bluetooth or Zigbee device using the eWeLink app and refresh the list. The advanced registration form can register already provisioned Wi-Fi devices with their device ID, chip ID and registration digest, or supported GSM devices with their QR identifier. Some device brands or app IDs require registration in the eWeLink app.
+- **Name and room.** Select an owned device, edit the name or choose a room in its current eWeLink home, and save. The plugin reads back each requested field. Changes are reflected in the MatterDesk source metadata. Use MatterDesk's sync editor for HomeKit-authorized name and room changes.
+- **Firmware.** Check for a vendor-provided firmware update, review the reported target version and confirm the upgrade while the device is online. Keep the device powered until the status confirms the new firmware version. If the bridge restarts during an update, check the firmware again after reconnection.
+
+Device management uses the authenticated session of the running plugin. It requires saved cloud credentials and a running bridge. Firmware upgrades also require an active cloud WebSocket. Shared devices are displayed with read-only management controls. The existing cached device ID and network table remains available without a cloud query.
+
+[Official eWeLink device management API](https://github.com/CoolKit-Technologies/eWeLink-API/blob/main/en/APICenterV2.md) · [Gateway protocol](https://github.com/CoolKit-Technologies/eWeLink-API/blob/main/en/UIIDProtocol.md#uiid66-zigbee-gateway)
+
 ## Matter devices
 
 | eWeLink HomeKit service | Native Matter capabilities |
